@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>八站接力，两次翻译：支付中的应用设计｜一本书读懂支付 · 第 7 章</title>
+<meta name="description" content="《一本书读懂支付》第 7 章可视化笔记：支付中的八个环节（接收、存储、执行、取结果、返商户、计费、记账务、更新余额）、两套语言、幂等、请求状态与指令状态、掉单、20–30ms 风控预算、六种计费方式、账务与账户、银行接入与存储分级。">
+<meta name="theme-color" content="#0E2233">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230E2233'/%3E%3Cpath d='M16 6 L26 16 L16 26 L6 16 Z' fill='none' stroke='%23C8A45C' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23C8A45C'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<div class="scrollbar"><i id="progress"></i></div>
+
+<header class="topbar"><div class="wrap topbar-in">
+  <div class="brand"><span class="mark">◆</span><span class="brand-t">STUDY NOTES</span><span class="brand-s">CH.07 / 支付中的应用设计</span></div>
+  <nav class="topnav">
+    <a href="#s01">01 八站</a><a href="#s02">02 翻译</a><a href="#s03">03 幂等</a><a href="#s04">04 状态</a><a href="#s05">05 掉单</a><a href="#s06">06 风控</a><a href="#s07">07 计费</a><a href="#s08">08 账务</a><a href="#s09">09 收口</a>
+  </nav>
+</div></header>
+
+<!-- ═══════════ HERO ═══════════ -->
+<section class="hero"><div class="wrap hero-in">
+  <div class="hero-meta mono"><span>BOOK</span><span>一本书读懂支付</span><span>陈斌 · 第 7 章</span><span>2026-11-29</span></div>
+  <h1 class="hero-title">八站接力，<br>两次翻译</h1>
+  <p class="hero-sub">一笔 2415 日元的支付，从 POS 请求进网关，到商户余额更新，要走接收、存储、执行、取结果、返商户、计费、记账务、更新余额八站；中间还要把商户的「请求语言」翻译成银行的「指令语言」。任何一站断了，钱和状态就对不上。</p>
+
+  <div class="hero-rail eight" data-audit-group>
+    <a class="hr hi" href="#s01" data-i="0"><b class="mono">STOP 01</b><i>接收</i><em>验签 · 防重 · 授权码</em></a>
+    <a class="hr" href="#s01" data-i="1"><b class="mono">STOP 02</b><i>存储</i><em>请求 · 指令 · 回执</em></a>
+    <a class="hr" href="#s01" data-i="2"><b class="mono">STOP 03</b><i>执行</i><em>选通道 · 构指令</em></a>
+    <a class="hr" href="#s01" data-i="3"><b class="mono">STOP 04</b><i>结果</i><em>成功 / 失败 / 未知</em></a>
+    <a class="hr" href="#s01" data-i="4"><b class="mono">STOP 05</b><i>返回</i><em>给商户一个答复</em></a>
+    <a class="hr" href="#s01" data-i="5"><b class="mono">STOP 06</b><i>计费</i><em>六种算法 · 内扣外扣</em></a>
+    <a class="hr" href="#s01" data-i="6"><b class="mono">STOP 07</b><i>账务</i><em>凭证 · 签章 · 审计</em></a>
+    <a class="hr" href="#s01" data-i="7"><b class="mono">STOP 08</b><i>余额</i><em>异步批量更新</em></a>
+  </div>
+  <div class="hero-rail-cap mono">八站走完，钱才算真正到账 · 点任意一站看细节 →</div>
+
+  <div class="hero-stats">
+    <div class="stat"><b>8<small>环节</small></b><span>支付中的业务活动</span></div>
+    <div class="stat"><b>5<small>个子系统</small></b><span>处理 / 风控 / 计费 / 账户 / 接入</span></div>
+    <div class="stat"><b>20–30<small>ms</small></b><span>风控必须给出结论的预算</span></div>
+    <div class="stat"><b>6<small>种</small></b><span>支付处理费计费方式</span></div>
+  </div>
+
+  <div class="stamp"><div class="stamp-in mono">PAY<br>IN FLIGHT<br>8 STOPS<br>2 LANGUAGES</div></div>
+</div></section>
+
+<!-- ═══════════ 01 八站 ═══════════ -->
+<section id="s01" class="sec"><div class="wrap">
+  <div class="sec-head">
+    <span class="sec-no mono">§ 01</span>
+    <h2>八站接力：一笔支付在系统里怎么走</h2>
+    <p class="sec-lead">支付中从「收到商户支付请求」开始，到「商户账户余额更新」结束。书里把它拆成八个环节：接收、存储、执行、获得结果、返回商户、计算费用、追加账务、更新余额。每一站都有输入、动作、产出，也都有自己最容易坏的地方。</p>
+  </div>
+
+  <div class="kyc-lab kyc8" data-audit-group>
+    <div class="kyc-rail" id="kycRail">
+      <button class="kc is-on" data-k="recv"><span class="kc-n mono">STOP 01</span><b>接收</b><span class="kc-s">验签 · 防重</span></button>
+      <button class="kc" data-k="store"><span class="kc-n mono">STOP 02</span><b>存储</b><span class="kc-s">请求 · 回执</span></button>
+      <button class="kc" data-k="exec"><span class="kc-n mono">STOP 03</span><b>执行</b><span class="kc-s">选通道 · 发指令</span></button>
+      <button class="kc" data-k="result"><span class="kc-n mono">STOP 04</span><b>结果</b><span class="kc-s">成功 / 失败 / 未知</span></button>
+      <button class="kc" data-k="notify"><span class="kc-n mono">STOP 05</span><b>返回</b><span class="kc-s">商户可见的结果</span></button>
+      <button class="kc" data-k="fee"><span class="kc-n mono">STOP 06</span><b>计费</b><span class="kc-s">算各方应收</span></button>
+      <button class="kc" data-k="ledger"><span class="kc-n mono">STOP 07</span><b>账务</b><span class="kc-s">账务凭证</span></button>
+      <button class="kc" data-k="balance"><span class="kc-n mono">STOP 08</span><b>余额</b><span class="kc-s">更新账户</span></button>
+    </div>
+
+    <div class="kyc-read">
+      <div class="kyc-side">
+        <span class="k mono" id="kycK">STOP 01 / RECEIVE</span>
+        <h3 id="kycName">接收</h3>
+        <p id="kycWho">商户 POS → 支付系统 API 网关</p>
+        <div class="kyc-prog"><i id="kycProg"></i></div>
+        <span class="kyc-prog-t mono" id="kycProgT">1 / 8</span>
+      </div>
+      <div class="kyc-main">
+        <div class="kyc-box"><span class="k mono">输入</span><p id="kycIn"></p></div>
+        <div class="kyc-box"><span class="k mono">动作</span><p id="kycAct"></p></div>
+        <div class="kyc-box"><span class="k mono">产出</span><p id="kycOut"></p></div>
+        <div class="kyc-box"><span class="k mono">最容易坏在哪</span><p id="kycRisk" class="hot"></p></div>
+        <div class="kyc-box"><span class="k mono">系统落点</span><p id="kycSys"></p></div>
+        <div class="kyc-box"><span class="k mono" id="kycNextK">下一站要看它</span><p id="kycNext"></p></div>
+        <div class="kyc-box wide"><span class="k mono" id="kycExtraK">这一段的关键数字</span><p id="kycExtra"></p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="aside">关键洞察：<b>八站不是八个后台页面，是一条接力链</b>。每一站的产出都要能被下一站读到、被事后查到；断在接收，后面全错；断在账务，钱动了却没有凭证。</div>
+</div></section>
+
+<!-- ═══════════ 02 两套语言 ═══════════ -->
+<section id="s02" class="sec alt"><div class="wrap">
+  <div class="sec-head">
+    <span class="sec-no mono">§ 02</span>
+    <h2>两套语言：商户说一套，银行说另一套</h2>
+    <p class="sec-lead">支付系统不是传话筒。对商户，它讲商户 API 的语言；对银行，它讲银行接口的语言。中间必须有翻译层：改字段名、换单位、重签名、补商户前缀。翻译错一个字段，扣款就可能扣错人、扣错钱。</p>
+  </div>
+
+  <div class="trans" data-audit-group>
+    <div class="trans-grid">
+      <div class="trans-col">
+        <span class="k mono">商户侧 / MERCHANT API</span>
+        <div id="transLeft"></div>
+      </div>
+      <div class="trans-mid">
+        <span class="mono">TRANSLATE<br>LAYER</span>
+        <span class="big-arrow">⇄</span>
+        <p>改字段名<br>换单位与币种<br>重新签名<br>补全局唯一前缀</p>
+      </div>
+      <div class="trans-col">
+        <span class="k mono">银行侧 / BANK API</span>
+        <div id="transRight"></div>
+      </div>
+    </div>
+    <div class="trans-read">
+      <span class="k mono" id="transK">字段 01 / TradeNo → merchant_order_id</span>
+      <p id="transText"></p>
+    </div>
+  </div>
+
+  <div class="aside">关键洞察：<b>两套语言之间不是「复制粘贴」，是「语义对齐」</b>。商户的订单号要补上机构前缀才能全局唯一；商户的签名不能直接给银行，必须用银行密钥重签；Nonce 只用于支付系统内部防重，不传给银行。</div>
+</div></section>
+
+<!-- ═══════════ 03 幂等 ═══════════ -->
+<section id="s03" class="sec"><div class="wrap">
+  <div class="sec-head">
+    <span class="sec-no mono">§ 03</span>
+    <h2>幂等：同一笔请求，来多少次也只扣一次</h2>
+    <p class="sec-lead">商户没收到响应，就会重试——这是网络世界的常态，不是商户的错。支付系统必须保证：同一个请求，不论来 1 次还是 3 次，实际扣款都只有 1 次。靠的是幂等键 + Nonce，再加数据库唯一约束。</p>
+  </div>
+
+  <div class="idem" data-audit-group>
+    <div class="idem-ctl">
+      <label class="switch"><input type="checkbox" id="idemKey" checked><span class="sw-ui"></span><span class="sw-t">开启幂等键 + Nonce 校验</span></label>
+      <button class="btn" id="btnRetry">模拟商户重试 3 次</button>
+      <button class="btn ghost" id="btnIdemReset">↻ 重置</button>
+    </div>
+
+    <div class="idem-grid">
+      <div class="idem-log" id="idemLog">
+        <div class="il-row is-idle mono">等待模拟…</div>
+      </div>
+      <div class="idem-out">
+        <div class="io-row"><span>商户请求次数</span><b class="mono" id="ioDue">0</b></div>
+        <div class="io-row"><span>实际扣款次数</span><b class="mono" id="ioActual">0</b></div>
+        <div class="io-row hi"><span>重复扣款</span><b class="mono" id="ioGap">0</b></div>
+        <div class="io-bar"><i id="ioBar"></i></div>
+        <p id="ioNote">未发生扣款。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="aside">关键洞察：<b>幂等的对象是「同一笔业务」，不是「同一次连接」</b>。判断依据要落到业务键（订单号 + Nonce），并且在入库时用唯一索引兜底；只靠「先查再写」会在并发下漏掉重复请求。</div>
+</div></section>
+
+<!-- ═══════════ 04 两套状态 ═══════════ -->
+<section id="s04" class="sec alt"><div class="wrap">
+  <div class="sec-head">
+    <span class="sec-no mono">§ 04</span>
+    <h2>两套状态：请求有请求的状态，指令有指令的状态</h2>
+    <p class="sec-lead">商户看到的是「支付请求」的状态：已接收、处理中、成功、失败、已关闭。支付系统对银行发的是「支付指令」，它也有自己的状态：已创建、已提交、成功、失败、未知。两套状态不能混在一张表里，更不能假设「请求成功 = 指令成功」。书里建议用有限状态机来管。</p>
+  </div>
+
+  <div class="fsm" data-audit-group>
+    <div class="fsm-grid">
+      <div class="fsm-stage">
+        <span class="k mono">INSTRUCTION FSM / 扣款指令</span>
+        <div class="fsm-flow" id="fsmFlow">
+          <div class="fsm-node is-cur" data-s="CREATED"><span class="mono">CREATED</span>已创建</div>
+          <span class="fsm-arrow">→</span>
+          <div class="fsm-node" data-s="SENT"><span class="mono">SENT</span>已提交</div>
+          <span class="fsm-arrow">→</span>
+          <div class="fsm-node" data-s="SUCCESS"><span class="mono">SUCCESS</span>成功</div>
+          <span class="fsm-arrow">/</span>
+          <div class="fsm-node" data-s="FAILED"><span class="mono">FAILED</span>失败</div>
+          <span class="fsm-arrow">/</span>
+          <div class="fsm-node" data-s="UNKNOWN"><span class="mono">UNKNOWN</span>未知</div>
+        </div>
+        <div class="fsm-events" id="fsmEvents">
+          <button class="btn" data-e="submit">提交指令</button>
+          <button class="btn ghost" data-e="ok">银行返回成功</button>
+          <button class="btn ghost" data-e="fail">银行返回失败</button>
+          <button class="btn ghost" data-e="timeout">超时无响应</button>
+          <button class="btn ghost" data-e="qok">查询确认成功</button>
+          <button class="btn ghost" data-e="qfail">查询确认失败</button>
+          <button class="btn ghost" data-e="reset">↻ 重置</button>
+        </div>
+        <div class="fsm-log" id="fsmLog">当前：<b>已创建</b>。点「提交指令」，看它如何迁移。</div>
+      </div>
+
+      <div class="fsm-side">
+        <span class="k mono">指令的七种类型</span>
+        <div class="fsm-chips">
+          <span class="fsm-chip">认证</span><span class="fsm-chip hi">扣款</span><span class="fsm-chip">冻结</span>
+          <span class="fsm-chip">退款</span><span class="fsm-chip">转款</span><span class="fsm-chip">解冻</span><span class="fsm-chip">查询</span>
+        </div>
+        <span class="k mono">请求状态 ↔ 指令状态</span>
+        <table class="fsm-map">
+          <tr><th>请求</th><th>指令</th></tr>
+          <tr><td>已接收</td><td>无 / 待创建</td></tr>
+          <tr><td>处理中</td><td><b>已创建 / 已提交</b></td></tr>
+          <tr><td>成功</td><td>关键指令成功 + 通知成功</td></tr>
+          <tr><td>失败</td><td>任一关键指令失败</td></tr>
+          <tr><td>已关闭</td><td>终态之后的归档态</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="aside">关键洞察：<b>「未知」必须是合法状态</b>。超时的时候，银行可能已经扣了款，只是回包没回来；这时把指令写成「失败」就是制造错账。正确做法是标 UNKNOWN，等查询 / 对账来收敛。</div>
+</div></section>
+
+<!-- ═══════════ 05 掉单 ═══════════ -->
+<section id="s05" class="sec"><div class="wrap">
+  <div class="sec-head">
+    <span class="sec-no mono">§ 05</span>
+    <h2>掉单：钱已经动了，信息还没到</h2>
+    <p class="sec-lead">支付系统发出扣款指令后，要在线等银行回执。如果银行已经扣款、回包却在网络上丢了，支付系统就会一直等到超时——这就是「掉单」。这时资金流和信息流分叉：一边已经扣钱，一边还显示未知。</p>
+  </div>
+
+  <div class="drop" data-audit-group>
+    <div class="drop-top">
+      <div class="drop-stage">
+        <div class="drop-axis"><span class="mono">0s</span><span class="mono">0.5s</span><span class="mono">3s</span><span class="mono">10s</span><span class="mono">30s</span></div>
+        <div class="drop-lanes">
+          <div class="dlane">
+            <span class="lane-k">信息流 / MESSAGE</span>
+            <div class="track"></div>
+            <span class="ev" style="left:8%"><span class="mono">t+0.1s</span>发出指令</span>
+            <span class="ev bad" style="left:36%"><span class="mono">t+0.3s</span>回包丢失</span>
+            <span class="ev unk" id="dropTimeoutLabel" style="left:52%"><span class="mono">t+T</span>超时判定</span>
+          </div>
+          <div class="dlane">
+            <span class="lane-k">资金流 / MONEY</span>
+            <div class="track"></div>
+            <span class="ev ok" style="left:18%"><span class="mono">t+0.2s</span>银行已扣款</span>
+          </div>
+          <div class="drop-gap" id="dropGap"><span id="dropGapText">敞口：钱已动，状态未知</span></div>
+        </div>
+      </div>
+
+      <div class="drop-side">
+        <span class="k mono">超时阈值 / TIME-OUT</span>
+        <div class="drop-tabs" id="dropTabs">
+          <button data-t="3">3s</button>
+          <button data-t="10" class="is-on">10s</button>
+          <button data-t="30">30s</button>
+        </div>
+        <div class="drop-metric"><span>资金已动</span><b>t+0.2s</b></div>
+        <div class="drop-metric"><span>未知窗口</span><b id="dropWin" class="bad">9.8s</b></div>
+        <div class="drop-metric"><span>挂起（每万笔）</span><b id="dropHang">10 笔</b></div>
+        <div class="drop-metric"><span>误判失败（示意）</span><b id="dropFalse">0 笔</b></div>
+        <div class="drop-actions">
+          <button class="btn" id="btnDrop">跑一笔掉单</button>
+          <button class="btn ghost" id="btnQuery">发起查询 / 对账</button>
+          <button class="btn ghost" id="btnDropReset">↻ 重置</button>
+        </div>
+      </div>
+    </div>
+    <div class="drop-log" id="dropLog">拖超时阈值，再点「跑一笔掉单」，看资金流与信息流在哪里分叉。</div>
+  </div>
+
+  <div class="aside">关键洞察：<b>发出指令后等多久，不是技术问题，是经验问题</b>。阈值太短，会把「银行已扣款、回包慢」误判成失败，引发重复退款；阈值太长，未知订单会挂很久。稳妥做法：保留 UNKNOWN、主动查询、按对账兜底。</div>
+</div></section>
+
+<!-- ═══════════ 06 风控 ═══════════ -->
+<section id="s06" class="sec alt"><div class="wrap">
+  <div class="sec-head">
+    <span class="sec-no mono">§ 06</span>
+    <h2>风控：20–30ms 内判生死</h2>
+    <p class="sec-lead">风控服务挂在支付主流程中间，支付请求要停下来等它的结论。结论只有四种：通过、停止、关注、人工。书里给了一个硬约束：一般要在 20–30ms 内给出判断；如果超时，就以「通过」作为结果——用风险换转化率。</p>
+  </div>
+
+  <div class="risk" data-audit-group>
+    <div class="risk-top">
+      <div class="risk-rules">
+        <span class="k mono">判断顺序 / 先白后黑，再金额与时间</span>
+        <div class="rr" data-r="white"><span class="mono">R1</span><div><b>白名单</b><em>命中即通过，直接终止后续检查</em></div><span class="t">3ms</span></div>
+        <div class="rr" data-r="black"><span class="mono">R2</span><div><b>黑名单</b><em>命中即停止，或转人工</em></div><span class="t">5ms</span></div>
+        <div class="rr" data-r="amount"><span class="mono">R3</span><div><b>金额特征</b><em>小额反复 = 试探；4999 = 贴着限额拆单</em></div><span class="t">4ms</span></div>
+        <div class="rr" data-r="time"><span class="mono">R4</span><div><b>时间特征</b><em>异常时段 + 异常高金额 = 盗卡 / 伪卡嫌疑</em></div><span class="t">6ms</span></div>
+        <div class="rr" data-r="extra"><span class="mono">R5</span><div><b>自定义规则</b><em>再叠 3 条业务规则（可选）</em></div><span class="t">+14ms</span></div>
+      </div>
+
+      <div class="risk-side">
+        <span class="k mono">本笔请求的特征</span>
+        <div class="risk-toggles">
+          <label class="risk-tg"><input type="checkbox" id="riskWhite"><span>白名单商户</span></label>
+          <label class="risk-tg"><input type="checkbox" id="riskBlack"><span>黑名单命中</span></label>
+          <label class="risk-tg"><input type="checkbox" id="riskProbe"><span>小额反复（试探）</span></label>
+          <label class="risk-tg"><input type="checkbox" id="risk4999"><span>4999 元临界金额</span></label>
+          <label class="risk-tg"><input type="checkbox" id="riskTime"><span>异常时段 + 高金额</span></label>
+          <label class="risk-tg"><input type="checkbox" id="riskExtra"><span>叠加 3 条自定义规则</span></label>
+        </div>
+        <div class="risk-budget">
+          <div class="rb-k"><span>判断耗时</span><span id="riskTotal">0ms</span></div>
+          <div class="risk-bar"><i id="riskBarFill"></i><span class="mark" style="left:50%"><span>20ms</span></span><span class="mark" style="left:75%"><span>30ms</span></span></div>
+        </div>
+        <div class="risk-verdict" id="riskVerdict"><b id="riskV">—</b><span id="riskN">选特征，再点开始判断。</span></div>
+        <div class="risk-actions">
+          <button class="btn" id="btnRisk">开始判断</button>
+          <button class="btn ghost" id="btnRiskReset">↻ 重置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="aside">关键洞察：<b>风控预算是硬约束，规则数量有上限</b>。20–30ms 内跑不完，系统就以「通过」放行——这不是 bug，是产品取舍。要加规则，就得先减规则，或者把重逻辑挪到异步的事后分析。</div>
+</div></section>
+
+<!-- ═══════════ 07 计费 ═══════════ -->
+<section id="s07" class="sec"><div class="wrap">
+  <div class="sec-head">
+    <span class="sec-no mono">§ 07</span>
+    <h2>计费：六种算法，一个备付金</h2>
+    <p class="sec-lead">支付是有偿服务。书里列了六种计费方式：按金额、按笔数、按金额梯级、按笔数梯级、按时间范围（包月包年）、按特定活动。算完还要决定怎么扣：内扣是从商户备付金里直接扣，外扣是备付金不动、另外收。</p>
+  </div>
+
+  <div class="calc" data-audit-group>
+    <div class="calc-in">
+      <span class="ctl-k">交易金额 / AMOUNT <b id="feeAmount">500 万元</b></span>
+      <input type="range" id="feeRange" min="1" max="5000" step="1" value="500">
+      <div class="ctl-scale mono"><i>1 万</i><i>100 万</i><i>1000 万</i><i>5000 万</i></div>
+
+      <span class="ctl-k" style="margin-top:20px;display:block">计费方式 / METHOD</span>
+      <div class="fee-methods" id="feeMethods">
+        <button class="fm" data-m="pct"><b>按金额</b><em>按比例扣</em></button>
+        <button class="fm" data-m="count"><b>按笔数</b><em>每笔固定</em></button>
+        <button class="fm is-on" data-m="tier"><b>金额梯级</b><em>2.0 / 1.6 / 1.2%</em></button>
+        <button class="fm" data-m="ctier"><b>笔数梯级</b><em>按笔数分档</em></button>
+        <button class="fm" data-m="period"><b>包月 / 包年</b><em>固定费用</em></button>
+        <button class="fm" data-m="event"><b>特定活动</b><em>一口价</em></button>
+      </div>
+      <div class="fee-note" id="feeNote"></div>
+
+      <div class="fee-deduct" id="feeDeduct">
+        <button data-d="inner" class="is-on">内扣 / 从备付金扣</button>
+        <button data-d="outer">外扣 / 备付金不动</button>
+      </div>
+      <div class="fee-pay">
+        <div class="fee-col is-on" id="feeColA"><span class="k mono">商户实际到手（内扣）</span><b id="feeInner">492.00 万</b></div>
+        <div class="fee-col" id="feeColB"><span class="k mono">商户实际到手（外扣）</span><b id="feeOuter">500.00 万</b></div>
+      </div>
+    </div>
+
+    <div class="calc-out">
+      <div class="calc-hero">
+        <span class="mono">PAYMENT PROCESSING FEE</span>
+        <div class="calc-big"><b id="feeDue">8.00</b><i>万元</i></div>
+      </div>
+      <div class="tank"><i id="feeTank" style="width:20%"></i></div>
+      <div class="calc-rows">
+        <div class="calc-row"><span>落在档位</span><b id="feeTier">100–1000 万元</b></div>
+        <div class="calc-row"><span>档位费率</span><b id="feeRate">1.6%</b></div>
+        <div class="calc-row"><span>有效费率</span><b id="feeEff">1.60%</b></div>
+        <div class="calc-row"><span>计费口径</span><b>整笔按档位费率</b></div>
+      </div>
+      <p class="calc-note" id="feeCalcNote">书中的阶梯示例：0–100 万元按 2.0%，100–1000 万元按 1.6%，1000–9999 万元按 1.2%。</p>
+    </div>
+  </div>
+
+  <div class="aside">关键洞察：<b>内扣与外扣，改变的是现金流时点，不是费率</b>。内扣当场少给商户一笔钱；外扣让商户的备付金保持完整，再单独收。签约时没写清，月底就会为「到底扣没扣」吵起来。</div>
+</div></section>
+
+<!-- ═══════════ 08 账务 ═══════════ -->
+<section id="s08" class="sec alt"><div class="wrap">
+  <div class="sec-head">
+    <span class="sec-no mono">§ 08</span>
+    <h2>账务与账户：余额是结果，凭证是原因</h2>
+    <p class="sec-lead">计费之后、更新余额之前，要把结果写进账务，并做电子签章，防止后续篡改。账务是账户更新的依据，也是未来审计的根据。余额只能由账务推导；为了减少锁表，更新通常走异步批量。</p>
+  </div>
+
+  <div class="ledger" data-audit-group>
+    <div class="lg-card">
+      <div class="lg-head"><span class="mono">MERCHANT ACCOUNT / 海老居酒屋</span><span class="lg-state" id="lgState">平衡</span></div>
+      <div class="lg-balance">
+        <span class="mono">账面余额</span>
+        <div><b id="lgBal">1,000.00</b><i class="mono">元</i></div>
+        <p class="lg-calc mono">Σ 账务 = <span id="lgSum">1,000.00</span></p>
+        <p class="lg-diff" id="lgDiff" hidden>差额 <b id="lgDiffV">0</b></p>
+      </div>
+    </div>
+
+    <div class="lg-rows" id="lgRows">
+      <div class="lg-row"><span class="mono">D1</span><span>期初入账</span><b class="mono">+1,000.00</b></div>
+    </div>
+
+    <div class="lg-actions">
+      <button class="btn danger" id="btnBad">直接改余额 +100</button>
+      <button class="btn" id="btnGood">先记账务，再改余额 +100</button>
+      <button class="btn ghost" id="btnLedgerReset">↻ 重置</button>
+    </div>
+    <div class="lg-alarm" id="lgAlarm" hidden>
+      <span class="mono">ALERT</span>
+      <p><b>违规路径</b>：余额被改到 1,100.00，但账务合计仍是 1,000.00。差额 100.00，且找不到凭证。上线后这类差异只会在对账日炸出来，届时无法定位到人。</p>
+    </div>
+  </div>
+
+  <div class="batch" data-audit-group>
+    <span class="k mono">异步批量 / 100 笔账务怎么更新余额</span>
+    <div class="batch-top">
+      <input type="range" id="batchRange" min="1" max="500" step="1" value="100">
+      <b id="batchN">100 笔</b>
+    </div>
+    <div class="batch-rows">
+      <div class="batch-row hi"><span>逐笔同步：锁表次数</span><b id="batchSync">100</b></div>
+      <div class="batch-row ok"><span>异步批量：锁表次数（每批 100）</span><b id="batchAsync">1</b></div>
+    </div>
+  </div>
+
+  <div class="aside">关键洞察：<b>账务是「为什么」，余额是「现在多少」</b>。直接改余额，省了一步，却把可审计性弄丢了；异步批量，牺牲一点实时性，换来账户系统不被高频锁表拖垮。</div>
+</div></section>
+
+<!-- ═══════════ 09 接入与收口 ═══════════ -->
+<section id="s09" class="sec"><div class="wrap">
+  <div class="sec-head">
+    <span class="sec-no mono">§ 09</span>
+    <h2>接入与收口：以不变应万变</h2>
+    <p class="sec-lead">银行和金融机构的接口在字段名、参数传递、加密方式上各不相同。接入服务要做的不是「为每家写一套核心」，而是把共性抽象成一套标准参数：外部千变万化，核心只认一套语言。</p>
+  </div>
+
+  <div class="adapt" data-audit-group>
+    <div class="adapt-grid">
+      <div class="adapt-col">
+        <span class="k mono">参数适配 / 三家银行 → 一套标准参数</span>
+        <div class="bank-tabs" id="bankTabs">
+          <button data-b="a" class="is-on">银行 A</button>
+          <button data-b="b">银行 B</button>
+          <button data-b="c">银行 C</button>
+        </div>
+        <div class="bank-map" id="bankMap"></div>
+        <p class="adapt-note" id="bankNote"></p>
+      </div>
+
+      <div class="adapt-col">
+        <span class="k mono">分级存储 / 数据近因性</span>
+        <div class="storage-scale">
+          <input type="range" id="storageRange" min="0" max="36" step="1" value="3">
+          <div class="storage-marks mono"><span>0 月</span><span>6</span><span>24</span><span>36 月</span></div>
+        </div>
+        <div class="storage-tiers">
+          <div class="st is-on" data-tier="0"><span class="mono">TIER 1</span><b>生产库</b><p>0–6 个月 · 毫秒级</p></div>
+          <div class="st" data-tier="1"><span class="mono">TIER 2</span><b>归档库</b><p>7–24 个月 · 秒级</p></div>
+          <div class="st" data-tier="2"><span class="mono">TIER 3</span><b>离线压缩</b><p>2 年以上 · 分钟级</p></div>
+        </div>
+        <p class="storage-out" id="storageOut">当前：第 3 个月，留在<b>生产库</b>，查询毫秒级。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="model8" style="margin-top:26px">
+    <h3>支付中的五个子系统（书里的应用设计分区）</h3>
+    <div class="m8 m5">
+      <div><span class="mono">01</span><h4>支付处理</h4><p>两套交互、请求状态、指令状态、幂等、通道选择。</p></div>
+      <div><span class="mono">02</span><h4>风控服务</h4><p>20–30ms 内给结论：通过 / 停止 / 关注 / 人工。</p></div>
+      <div><span class="mono">03</span><h4>计费服务</h4><p>规则库 → 账务 → 账户，算清各利益相关方。</p></div>
+      <div><span class="mono">04</span><h4>账户服务</h4><p>账户存余额，账务存凭证；异步批量更新。</p></div>
+      <div><span class="mono">05</span><h4>银行接入</h4><p>参数抽象、签名加密、超时与掉单处理。</p></div>
+    </div>
+  </div>
+
+  <div class="three-law">
+    <div class="law"><span class="mono">RULE 01</span><p><b>支付中是八站接力，不是一次扣款。</b>每站都要有输入、产出、可查的落点；断在接收，后面全错；断在账务，钱动了没有凭证。</p></div>
+    <div class="law"><span class="mono">RULE 02</span><p><b>两套语言之间必须有翻译层。</b>商户 API 说商户话，银行接口说银行话，核心只认一套标准参数；字段、单位、签名、前缀都要对齐。</p></div>
+    <div class="law"><span class="mono">RULE 03</span><p><b>幂等是底线。</b>同一笔请求无论来多少次，只执行一次；响应丢了商户一定会重试，唯一索引要兜底。</p></div>
+    <div class="law"><span class="mono">RULE 04</span><p><b>请求状态与指令状态分开管。</b>「未知」必须是合法状态；超时不能假装成功，也不能直接判失败。</p></div>
+    <div class="law"><span class="mono">RULE 05</span><p><b>风控有预算。</b>20–30ms 内出结论，超时按通过；规则不能无限加，加规则先减规则。</p></div>
+    <div class="law"><span class="mono">RULE 06</span><p><b>余额只能由账务推导。</b>先凭证后余额，异步批量减少锁表；直接改余额是对账日的定时炸弹。</p></div>
+  </div>
+
+  <div class="quiz" id="quiz">
+    <div class="q-item is-open"><div class="q-i mono">Q01</div><div class="q-t">八环节里，哪个环节最容易被忽略、却决定了「事后能不能查清楚」？</div><div class="q-a">存储支付请求与追加账务记录。请求和指令要落库、账务要留凭证并做电子签章；只把结果放在内存或日志里，出事时无法还原「当时到底发了什么指令、收了什么回执」。</div></div>
+    <div class="q-item"><div class="q-i mono">Q02</div><div class="q-t">同一笔请求发了 3 次，为什么只扣 1 次？</div><div class="q-a">幂等键 + Nonce + 数据库唯一约束。第一次受理并扣款；后两次识别为同一业务，直接返回第一次的结果，不再执行扣款。只靠「先查再写」在并发下会漏。</div></div>
+    <div class="q-item"><div class="q-i mono">Q03</div><div class="q-t">银行为什么会出现掉单？超时后应该把指令标成失败吗？</div><div class="q-a">因为资金流和信息流不同步：银行可能已扣款，回包在网络丢失。不能标失败——应标 UNKNOWN，再通过查询 / 对账确认，否则会引发重复退款或重复扣款。</div></div>
+    <div class="q-item"><div class="q-i mono">Q04</div><div class="q-t">风控为什么会在超时时「默认通过」？</div><div class="q-a">风控挂在支付主流程中间，主流程只能等 20–30ms。超时阻断会直接把正常交易挡掉，伤转化率；所以用「通过」换可用性，把风险留给事后规则、人工和赔付。这是明确的取舍，不是 bug。</div></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div>
+    <p class="mono">CHAPTER VISUAL NOTES / 2026-11-29</p>
+    <p>八站接力、两套语言、幂等、两套状态、掉单、风控预算、六种计费、账务与账户、接入与存储。原书：陈斌《一本书读懂支付》第 7 章「支付中的应用设计」 · <a href="https://book.douban.com/subject/36422205/" target="_blank" rel="noopener">豆瓣条目</a></p>
+  </div>
+  <div class="foot-r mono">
+    <a href="../ch06/">← 第 6 章</a>
+    <span class="foot-soon">第 8 章 · 待更新</span>
+    <a href="../">章节索引</a>
+  </div>
+</div></footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
