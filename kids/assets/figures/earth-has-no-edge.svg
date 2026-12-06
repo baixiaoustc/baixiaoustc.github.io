@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="左图：一个地球，赤道上有一条虚线小路和一个小人，箭头表示一直走会绕回起点，说明球面没有边；右图：地球剖面，四面八方的箭头都指向地心，说明「下」就是指向地心，所以地球另一边的人不会掉下去。底部：时间上的尽头，约 50 亿年后太阳变成红巨星，可能吞掉地球">
+  <rect width="640" height="400" rx="24" fill="#FFFDF7"/>
+
+  <text x="320" y="44" text-anchor="middle" font-size="22" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" font-weight="700" fill="#2F3542">地球有没有尽头？</text>
+  <text x="320" y="74" text-anchor="middle" font-size="14" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" fill="#6B7B8A">先分清：空间上的边 / 时间上的终点</text>
+
+  <!-- 左面板：空间 -->
+  <rect x="28" y="92" width="300" height="214" rx="16" fill="#F7F1E6"/>
+  <text x="46" y="120" font-size="15" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" font-weight="700" fill="#3A3F4A">① 空间：表面没有边</text>
+
+  <defs>
+    <clipPath id="globeClip">
+      <circle cx="150" cy="190" r="64"/>
+    </clipPath>
+  </defs>
+
+  <!-- 地球 -->
+  <circle cx="150" cy="190" r="64" fill="#DCEAF2" stroke="#7FA8BF" stroke-width="2"/>
+  <g clip-path="url(#globeClip)">
+    <path d="M104,168 C112,150 130,146 142,154 C150,160 148,172 138,178 C126,184 110,180 104,168 Z" fill="#A8C49A" opacity="0.85"/>
+    <path d="M160,158 C172,150 188,154 192,166 C196,178 186,184 174,180 C164,176 156,168 160,158 Z" fill="#A8C49A" opacity="0.85"/>
+    <path d="M120,204 C132,198 148,202 152,214 C156,226 144,234 132,230 C120,226 114,214 120,204 Z" fill="#A8C49A" opacity="0.85"/>
+  </g>
+
+  <!-- 赤道上的小路 -->
+  <ellipse cx="150" cy="190" rx="64" ry="20" fill="none" stroke="#C8A45C" stroke-width="2" stroke-dasharray="5 4"/>
+  <path d="M214,190 L203,185 L203,195 Z" fill="#C8A45C"/>
+
+  <!-- 站在球面上的小人 -->
+  <circle cx="86" cy="174" r="4" fill="#3A5A6B"/>
+  <path d="M86,178 L86,186 M86,181 L81,176 M86,181 L91,176 M86,186 L82,194 M86,186 L90,194" fill="none" stroke="#3A5A6B" stroke-width="1.6" stroke-linecap="round"/>
+
+  <text x="46" y="286" font-size="12" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" fill="#4A5663">一直走，会绕回起点——球面没有边</text>
+
+  <!-- 右面板：为什么不会掉 -->
+  <rect x="340" y="92" width="272" height="214" rx="16" fill="#EEF3EA"/>
+  <text x="358" y="120" font-size="15" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" font-weight="700" fill="#3A3F4A">② 为什么不会掉下去</text>
+
+  <!-- 地球剖面 -->
+  <circle cx="430" cy="190" r="50" fill="#DCEAF2" stroke="#7FA8BF" stroke-width="2"/>
+  <circle cx="430" cy="190" r="2.5" fill="#2F3542"/>
+
+  <!-- 指向地心的箭头 -->
+  <path d="M430,142 L430,181" fill="none" stroke="#C8A45C" stroke-width="2"/>
+  <path d="M430,184 L425,174 L435,174 Z" fill="#C8A45C"/>
+  <path d="M430,238 L430,201" fill="none" stroke="#C8A45C" stroke-width="2"/>
+  <path d="M430,198 L425,208 L435,208 Z" fill="#C8A45C"/>
+  <path d="M382,190 L423,190" fill="none" stroke="#C8A45C" stroke-width="2"/>
+  <path d="M426,190 L416,185 L416,195 Z" fill="#C8A45C"/>
+  <path d="M478,190 L437,190" fill="none" stroke="#C8A45C" stroke-width="2"/>
+  <path d="M434,190 L444,185 L444,195 Z" fill="#C8A45C"/>
+  <text x="438" y="158" font-size="12" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" fill="#8A6A2F">下</text>
+
+  <!-- 上面的人 -->
+  <circle cx="430" cy="126" r="4" fill="#3A5A6B"/>
+  <path d="M430,130 L430,138 M430,133 L425,128 M430,133 L435,128 M430,138 L426,142 M430,138 L434,142" fill="none" stroke="#3A5A6B" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- 下面的人（脚朝地心） -->
+  <circle cx="430" cy="254" r="4" fill="#3A5A6B"/>
+  <path d="M430,250 L430,242 M430,247 L425,252 M430,247 L435,252 M430,242 L426,238 M430,242 L434,238" fill="none" stroke="#3A5A6B" stroke-width="1.6" stroke-linecap="round"/>
+
+  <text x="358" y="270" font-size="11.5" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" fill="#4A5663">不管站在哪儿，「下」都指向地心</text>
+  <text x="358" y="288" font-size="11.5" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" fill="#4A5663">另一边的人也不会掉下去</text>
+
+  <!-- 底部：时间上的尽头 -->
+  <rect x="28" y="322" width="584" height="50" rx="14" fill="#F3EAD9"/>
+  <text x="320" y="352" text-anchor="middle" font-size="13.5" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" fill="#6B5B3E">时间上的尽头：约 50 亿年后，太阳变成红巨星，可能吞掉地球。</text>
+</svg>

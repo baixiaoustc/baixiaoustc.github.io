@@ -125,6 +125,37 @@ window.KQ = {
       "time": "22:11:28"
     },
     {
+      "id": "earth-has-no-edge",
+      "date": "2026-12-05",
+      "kid": "yumi",
+      "age": 9,
+      "question": "地球有没有尽头？",
+      "subject": "nature",
+      "depth": 3,
+      "figure": "assets/figures/earth-has-no-edge.svg",
+      "figureEn": "assets/figures/en/earth-has-no-edge.svg",
+      "figureAlt": "左图：一个地球，赤道上有一条虚线小路和一个小人，箭头表示一直走会绕回起点，说明球面没有边；右图：地球剖面，四面八方的箭头都指向地心，说明「下」就是指向地心，所以地球另一边的人不会掉下去。底部：时间上的尽头，约 50 亿年后太阳变成红巨星，可能吞掉地球",
+      "oneLine": "地球表面没有「尽头」：它是一个球，一直走会绕回起点；「下」也不是固定方向，而是指向地心，所以地球另一边的人不会掉下去。但它有「时间上的尽头」：约 50 亿年后太阳变成红巨星，可能吞掉地球。",
+      "points": [
+        "空间上没有边。地球是一个球（严格说是一个两极稍扁的椭球），球面是「有限但没有边界」的：面积有大小，但你找不到一条「走到这里就没了」的边。你一直朝一个方向走（比如一直向东），会绕地球一圈回到起点；坐飞机绕赤道一圈约 4 万公里，两天左右；光一秒能绕地球 7 圈半。地图上有边，是因为把球面摊平了；地球本身没有。",
+        "为什么不会「走到边上掉下去」？因为「下」不是宇宙里固定的方向，而是「指向地心」。地球的引力把一切往地心拉，所以站在地球任何地方，脚底都是「下」；地球另一边的人，他们的「下」在我们看来是「上」，但他们自己感觉不到——大家都站在球的表面上，头朝外、脚朝里。南极是经线汇合的地方，不是地球的边；越过南极点继续走，方向会变成向北。",
+        "时间上，地球有尽头。太阳现在靠燃烧氢发光；约 50 亿年后，太阳核心的氢用完，会膨胀成一颗红巨星，可能把水星、金星和地球都吞进去；即使没吞掉，地球也会被烤成一颗没有海洋的焦球。更早一些（约 10 亿年后），太阳会慢慢变亮，地球可能先失去海洋。但这些都是几十亿年后的事，和人类现在的生活没有关系。"
+      ],
+      "followUp": "如果一直往地下挖，会挖到地球的「底」吗？",
+      "source": "2026-12-05 玉米（12-06 转述）",
+      "en": {
+        "question": "Does the Earth have an end?",
+        "oneLine": "The Earth's surface has no edge: it is a sphere, so if you keep walking you come back to where you started; 'down' is not a fixed direction but points to the centre, so people on the other side do not fall off. But it does have an end in time: in about 5 billion years the Sun will become a red giant and may swallow the Earth.",
+        "points": [
+          "There is no edge in space. The Earth is a sphere (strictly, an oblate spheroid slightly flattened at the poles). A sphere's surface is finite but has no boundary: it has a definite area, but no line where you can walk to the end and fall off. If you keep going in one direction — say, always east — you go all the way around and come back to your starting point. The equator is about 40,000 km around; a plane takes about two days; light goes around the Earth 7.5 times in one second. Maps have edges because we flatten the sphere onto paper; the Earth itself does not.",
+          "Why don't you fall off at the edge? Because 'down' is not a fixed direction in the universe — it means 'toward the Earth's centre'. Earth's gravity pulls everything toward the centre, so wherever you stand, your feet point 'down'. For people on the other side of the Earth, their 'down' looks like 'up' to us, but they don't feel it: everyone stands on the surface, head outward and feet inward. The South Pole is where the lines of longitude meet, not the edge of the Earth; if you cross it and keep going, your direction becomes north.",
+          "In time, the Earth does have an end. The Sun now shines by burning hydrogen; in about 5 billion years, when the hydrogen in its core runs out, it will swell into a red giant and may swallow Mercury, Venus and the Earth; even if it does not swallow Earth, it will scorch it into a barren ball without oceans. Earlier still — in about 1 billion years — the Sun will slowly brighten, and Earth may lose its oceans first. But all of this is billions of years away, and has nothing to do with our lives now."
+        ],
+        "followUp": "If you kept digging down, would you reach the 'bottom' of the Earth?",
+        "figureAlt": "Left: a globe with a dashed path around the equator and a small person; an arrow shows that if you keep walking you come back to the start, so the surface has no edge. Right: a cross-section of the Earth with arrows from every side pointing to the centre — 'down' means toward the centre, so people on the other side do not fall off. Bottom: an ending in time — in about 5 billion years the Sun becomes a red giant and may swallow the Earth."
+      }
+    },
+    {
       "id": "seashell-ocean-sound",
       "date": "2026-11-28",
       "kid": "yumi",

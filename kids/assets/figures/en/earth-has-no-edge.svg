@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="Left: a globe with a dashed path around the equator and a small person; an arrow shows that if you keep walking you come back to the start, so the surface has no edge. Right: a cross-section of the Earth with arrows from every side pointing to the centre — 'down' means toward the centre, so people on the other side do not fall off. Bottom: an ending in time — in about 5 billion years the Sun becomes a red giant and may swallow the Earth.">
+  <rect width="640" height="400" rx="24" fill="#FFFDF7"/>
+
+  <text x="320" y="44" text-anchor="middle" font-size="22" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" font-weight="700" fill="#2F3542">Does the Earth have an end?</text>
+  <text x="320" y="74" text-anchor="middle" font-size="14" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" fill="#6B7B8A">Two questions: an edge in space / an ending in time</text>
+
+  <!-- 左面板：空间 -->
+  <rect x="28" y="92" width="300" height="214" rx="16" fill="#F7F1E6"/>
+  <text x="46" y="120" font-size="15" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" font-weight="700" fill="#3A3F4A">① Space: the surface has no edge</text>
+
+  <defs>
+    <clipPath id="globeClip">
+      <circle cx="150" cy="190" r="64"/>
+    </clipPath>
+  </defs>
+
+  <!-- 地球 -->
+  <circle cx="150" cy="190" r="64" fill="#DCEAF2" stroke="#7FA8BF" stroke-width="2"/>
+  <g clip-path="url(#globeClip)">
+    <path d="M104,168 C112,150 130,146 142,154 C150,160 148,172 138,178 C126,184 110,180 104,168 Z" fill="#A8C49A" opacity="0.85"/>
+    <path d="M160,158 C172,150 188,154 192,166 C196,178 186,184 174,180 C164,176 156,168 160,158 Z" fill="#A8C49A" opacity="0.85"/>
+    <path d="M120,204 C132,198 148,202 152,214 C156,226 144,234 132,230 C120,226 114,214 120,204 Z" fill="#A8C49A" opacity="0.85"/>
+  </g>
+
+  <!-- 赤道上的小路 -->
+  <ellipse cx="150" cy="190" rx="64" ry="20" fill="none" stroke="#C8A45C" stroke-width="2" stroke-dasharray="5 4"/>
+  <path d="M214,190 L203,185 L203,195 Z" fill="#C8A45C"/>
+
+  <!-- 站在球面上的小人 -->
+  <circle cx="86" cy="174" r="4" fill="#3A5A6B"/>
+  <path d="M86,178 L86,186 M86,181 L81,176 M86,181 L91,176 M86,186 L82,194 M86,186 L90,194" fill="none" stroke="#3A5A6B" stroke-width="1.6" stroke-linecap="round"/>
+
+  <text x="46" y="286" font-size="12" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" fill="#4A5663">Keep walking — you come back; no edge</text>
+
+  <!-- 右面板：为什么不会掉 -->
+  <rect x="340" y="92" width="272" height="214" rx="16" fill="#EEF3EA"/>
+  <text x="358" y="120" font-size="15" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" font-weight="700" fill="#3A3F4A">② Why you don't fall off</text>
+
+  <!-- 地球剖面 -->
+  <circle cx="430" cy="190" r="50" fill="#DCEAF2" stroke="#7FA8BF" stroke-width="2"/>
+  <circle cx="430" cy="190" r="2.5" fill="#2F3542"/>
+
+  <!-- 指向地心的箭头 -->
+  <path d="M430,142 L430,181" fill="none" stroke="#C8A45C" stroke-width="2"/>
+  <path d="M430,184 L425,174 L435,174 Z" fill="#C8A45C"/>
+  <path d="M430,238 L430,201" fill="none" stroke="#C8A45C" stroke-width="2"/>
+  <path d="M430,198 L425,208 L435,208 Z" fill="#C8A45C"/>
+  <path d="M382,190 L423,190" fill="none" stroke="#C8A45C" stroke-width="2"/>
+  <path d="M426,190 L416,185 L416,195 Z" fill="#C8A45C"/>
+  <path d="M478,190 L437,190" fill="none" stroke="#C8A45C" stroke-width="2"/>
+  <path d="M434,190 L444,185 L444,195 Z" fill="#C8A45C"/>
+  <text x="438" y="158" font-size="12" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" fill="#8A6A2F">Down</text>
+
+  <!-- 上面的人 -->
+  <circle cx="430" cy="126" r="4" fill="#3A5A6B"/>
+  <path d="M430,130 L430,138 M430,133 L425,128 M430,133 L435,128 M430,138 L426,142 M430,138 L434,142" fill="none" stroke="#3A5A6B" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- 下面的人（脚朝地心） -->
+  <circle cx="430" cy="254" r="4" fill="#3A5A6B"/>
+  <path d="M430,250 L430,242 M430,247 L425,252 M430,247 L435,252 M430,242 L426,238 M430,242 L434,238" fill="none" stroke="#3A5A6B" stroke-width="1.6" stroke-linecap="round"/>
+
+  <text x="358" y="270" font-size="11.5" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" fill="#4A5663">'Down' always points to the centre</text>
+  <text x="358" y="288" font-size="11.5" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" fill="#4A5663">No one falls off the other side</text>
+
+  <!-- 底部：时间上的尽头 -->
+  <rect x="28" y="322" width="584" height="50" rx="14" fill="#F3EAD9"/>
+  <text x="320" y="352" text-anchor="middle" font-size="13.5" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" fill="#6B5B3E">Time's end: in ~5 billion years the Sun becomes a red giant.</text>
+</svg>

@@ -676,5 +676,19 @@
    "新藤的基因和母株一模一样": "The new vine's genes are identical to the mother",
    "野外的无籽葡萄没有种子，会断代——是人年年剪枝，把它留了下来。": "Wild seedless grapes would die out — people kept them alive by planting shoots each year."
   }
+ },
+ "earth-has-no-edge.svg": {
+  "aria": "Left: a globe with a dashed path around the equator and a small person; an arrow shows that if you keep walking you come back to the start, so the surface has no edge. Right: a cross-section of the Earth with arrows from every side pointing to the centre — 'down' means toward the centre, so people on the other side do not fall off. Bottom: an ending in time — in about 5 billion years the Sun becomes a red giant and may swallow the Earth.",
+  "text": {
+   "地球有没有尽头？": "Does the Earth have an end?",
+   "先分清：空间上的边 / 时间上的终点": "Two questions: an edge in space / an ending in time",
+   "① 空间：表面没有边": "① Space: the surface has no edge",
+   "一直走，会绕回起点——球面没有边": "Keep walking — you come back; no edge",
+   "② 为什么不会掉下去": "② Why you don't fall off",
+   "下": "Down",
+   "不管站在哪儿，「下」都指向地心": "'Down' always points to the centre",
+   "另一边的人也不会掉下去": "No one falls off the other side",
+   "时间上的尽头：约 50 亿年后，太阳变成红巨星，可能吞掉地球。": "Time's end: in ~5 billion years the Sun becomes a red giant."
+  }
  }
 }
