@@ -657,5 +657,24 @@
    "耳朵": "Ear",
    "越安静的地方，“海浪”越小——它本来就是你身边的声音": "The quieter the place, the fainter the 'waves' — it is the sound around you"
   }
+ },
+ "seedless-grape-propagation.svg": {
+  "aria": "Left: a bunch of grapes, and one grape cut open — the flesh (ovary wall) grows, but the seed stops halfway and the embryo aborts, leaving only a soft white trace. Right: from the mother vine, cut a shoot, plant it or graft it, and it grows into a new vine identical to the mother — a clone. Bottom: wild seedless grapes have no seeds and would die out; people keep them alive by cutting shoots year after year.",
+  "text": {
+   "无籽葡萄没有种子，怎么传下去？": "Seedless grapes — how do they carry on?",
+   "先分清：结果 ≠ 繁殖": "First, tell apart: fruit ≠ offspring",
+   "① 果子：种子半路停了": "① The fruit: the seed stops halfway",
+   "果肉照样长（子房壁）": "Flesh grows (ovary wall)",
+   "种子停在半路": "Seed stops halfway",
+   "（只剩小白点）": "(white trace only)",
+   "② 传代：剪枝，克隆": "② Passing it on: cut a shoot, clone",
+   "母株": "Mother vine",
+   "剪枝": "Cut",
+   "一段枝条": "A shoot",
+   "扦插 / 嫁接": "Plant / graft",
+   "同一棵（克隆）": "Same vine (clone)",
+   "新藤的基因和母株一模一样": "The new vine's genes are identical to the mother",
+   "野外的无籽葡萄没有种子，会断代——是人年年剪枝，把它留了下来。": "Wild seedless grapes would die out — people kept them alive by planting shoots each year."
+  }
  }
 }

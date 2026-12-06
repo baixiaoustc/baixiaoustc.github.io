@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="左图：一串葡萄，其中一颗剖开，果肉照样长大、种子停在半路；右图：从母株剪下一段枝条，扦插或嫁接后长成一棵和母株一模一样的新藤（克隆）。底部：野外的无籽葡萄没有种子会断代，是人年年剪枝把它留了下来">
+  <rect width="640" height="400" rx="24" fill="#FFFDF7"/>
+
+  <text x="320" y="44" text-anchor="middle" font-size="22" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" font-weight="700" fill="#2F3542">无籽葡萄没有种子，怎么传下去？</text>
+  <text x="320" y="74" text-anchor="middle" font-size="14" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" fill="#6B7B8A">先分清：结果 ≠ 繁殖</text>
+
+  <!-- 左面板：果子 -->
+  <rect x="28" y="92" width="250" height="214" rx="16" fill="#F7F1E6"/>
+  <text x="46" y="120" font-size="15" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" font-weight="700" fill="#3A3F4A">① 果子：种子半路停了</text>
+
+  <!-- 葡萄串 -->
+  <path d="M90,137 L90,147" fill="none" stroke="#7B6A4F" stroke-width="3"/>
+  <path d="M90,147 C78,150 72,154 72,156" fill="none" stroke="#7B6A4F" stroke-width="2"/>
+  <path d="M90,147 C102,150 108,154 108,156" fill="none" stroke="#7B6A4F" stroke-width="2"/>
+  <circle cx="72" cy="156" r="10.5" fill="#8E6AA0" stroke="#6E4E80" stroke-width="1.2"/>
+  <circle cx="90" cy="156" r="10.5" fill="#8E6AA0" stroke="#6E4E80" stroke-width="1.2"/>
+  <circle cx="108" cy="156" r="10.5" fill="#8E6AA0" stroke="#6E4E80" stroke-width="1.2"/>
+  <circle cx="81" cy="173" r="10.5" fill="#8E6AA0" stroke="#6E4E80" stroke-width="1.2"/>
+  <circle cx="99" cy="173" r="10.5" fill="#8E6AA0" stroke="#6E4E80" stroke-width="1.2"/>
+  <circle cx="72" cy="190" r="10.5" fill="#8E6AA0" stroke="#6E4E80" stroke-width="1.2"/>
+  <circle cx="90" cy="190" r="10.5" fill="#8E6AA0" stroke="#6E4E80" stroke-width="1.2"/>
+  <circle cx="108" cy="190" r="10.5" fill="#8E6AA0" stroke="#6E4E80" stroke-width="1.2"/>
+  <circle cx="81" cy="207" r="10.5" fill="#8E6AA0" stroke="#6E4E80" stroke-width="1.2"/>
+  <circle cx="99" cy="207" r="10.5" fill="#8E6AA0" stroke="#6E4E80" stroke-width="1.2"/>
+
+  <!-- 从一串葡萄到一颗剖开的葡萄 -->
+  <path d="M90,222 L90,232" fill="none" stroke="#B9A27E" stroke-width="1.5"/>
+  <path d="M90,236 L85,227 L95,227 Z" fill="#B9A27E"/>
+
+  <!-- 剖开的葡萄 -->
+  <circle cx="90" cy="262" r="28" fill="#8E6AA0" stroke="#6E4E80" stroke-width="1.5"/>
+  <circle cx="90" cy="262" r="22" fill="#F1E8F5" stroke="#D7C3E1" stroke-width="1.2"/>
+  <ellipse cx="90" cy="262" rx="4.5" ry="6.5" fill="#E8DCC8" stroke="#C8A45C" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <path d="M82,254 L98,270 M98,254 L82,270" stroke="#C26D5A" stroke-width="1.4" opacity="0.8"/>
+
+  <!-- 左面板说明 -->
+  <text x="124" y="220" font-size="12" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" fill="#4A5663">果肉照样长（子房壁）</text>
+  <text x="124" y="246" font-size="14" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" font-weight="700" fill="#8A6A2F">种子停在半路</text>
+  <text x="124" y="266" font-size="11.5" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" fill="#6B7B8A">（只剩小白点）</text>
+  <path d="M120,242 L102,256" fill="none" stroke="#C8A45C" stroke-width="1.2"/>
+  <path d="M99,258 L108,254 L107,262 Z" fill="#C8A45C"/>
+
+  <!-- 右面板：传代 -->
+  <rect x="292" y="92" width="320" height="214" rx="16" fill="#EEF3EA"/>
+  <text x="310" y="120" font-size="15" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" font-weight="700" fill="#3A3F4A">② 传代：剪枝，克隆</text>
+
+  <!-- 母株 -->
+  <path d="M345,230 C345,210 341,188 345,158" fill="none" stroke="#7B6A4F" stroke-width="4"/>
+  <path d="M345,190 C334,181 329,174 325,168" fill="none" stroke="#7B6A4F" stroke-width="2"/>
+  <path d="M345,200 C356,190 361,183 365,177" fill="none" stroke="#7B6A4F" stroke-width="2"/>
+  <path d="M345,170 C332,163 328,155 330,148 C340,150 347,158 348,168 Z" fill="#8FB37A" stroke="#6F9159" stroke-width="1"/>
+  <circle cx="325" cy="173" r="7.5" fill="#8E6AA0" stroke="#6E4E80" stroke-width="1.2"/>
+  <circle cx="332" cy="184" r="7.5" fill="#8E6AA0" stroke="#6E4E80" stroke-width="1.2"/>
+  <circle cx="340" cy="194" r="7.5" fill="#8E6AA0" stroke="#6E4E80" stroke-width="1.2"/>
+  <circle cx="365" cy="182" r="7.5" fill="#8E6AA0" stroke="#6E4E80" stroke-width="1.2"/>
+  <text x="345" y="246" text-anchor="middle" font-size="11.5" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" fill="#4A5663">母株</text>
+
+  <!-- 剪枝箭头 -->
+  <path d="M382,200 L406,200" fill="none" stroke="#7B8A5E" stroke-width="2"/>
+  <path d="M410,200 L400,195 L400,205 Z" fill="#7B8A5E"/>
+  <text x="396" y="222" text-anchor="middle" font-size="10.5" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" fill="#5F6E4A">剪枝</text>
+
+  <!-- 一段枝条 -->
+  <path d="M428,160 L466,213" fill="none" stroke="#8A6A45" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="438" cy="173" r="3.5" fill="#8FB37A" stroke="#6F9159" stroke-width="1"/>
+  <circle cx="452" cy="193" r="3.5" fill="#8FB37A" stroke="#6F9159" stroke-width="1"/>
+  <path d="M458,201 C470,193 476,186 478,178 C468,179 460,187 458,196 Z" fill="#8FB37A" stroke="#6F9159" stroke-width="1"/>
+  <text x="448" y="246" text-anchor="middle" font-size="11.5" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" fill="#4A5663">一段枝条</text>
+
+  <!-- 扦插箭头 -->
+  <path d="M482,200 L506,200" fill="none" stroke="#7B8A5E" stroke-width="2"/>
+  <path d="M510,200 L500,195 L500,205 Z" fill="#7B8A5E"/>
+  <text x="500" y="222" text-anchor="middle" font-size="10.5" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" fill="#5F6E4A">扦插 / 嫁接</text>
+
+  <!-- 新株 -->
+  <path d="M554,230 C554,210 550,188 554,158" fill="none" stroke="#7B6A4F" stroke-width="4"/>
+  <path d="M554,190 C543,181 538,174 534,168" fill="none" stroke="#7B6A4F" stroke-width="2"/>
+  <path d="M554,200 C565,190 570,183 574,177" fill="none" stroke="#7B6A4F" stroke-width="2"/>
+  <path d="M554,170 C541,163 537,155 539,148 C549,150 556,158 557,168 Z" fill="#8FB37A" stroke="#6F9159" stroke-width="1"/>
+  <circle cx="534" cy="173" r="7.5" fill="#8E6AA0" stroke="#6E4E80" stroke-width="1.2"/>
+  <circle cx="541" cy="184" r="7.5" fill="#8E6AA0" stroke="#6E4E80" stroke-width="1.2"/>
+  <circle cx="549" cy="194" r="7.5" fill="#8E6AA0" stroke="#6E4E80" stroke-width="1.2"/>
+  <circle cx="574" cy="182" r="7.5" fill="#8E6AA0" stroke="#6E4E80" stroke-width="1.2"/>
+  <text x="554" y="246" text-anchor="middle" font-size="11.5" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" fill="#4A5663">同一棵（克隆）</text>
+
+  <!-- 右下结论条 -->
+  <rect x="310" y="260" width="284" height="32" rx="12" fill="#DDE8D3"/>
+  <text x="452" y="281" text-anchor="middle" font-size="12.5" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" fill="#4C5A3F">新藤的基因和母株一模一样</text>
+
+  <!-- 底部一句 -->
+  <rect x="28" y="322" width="584" height="50" rx="14" fill="#F3EAD9"/>
+  <text x="320" y="352" text-anchor="middle" font-size="13.5" font-family="-apple-system,PingFang SC,Helvetica,sans-serif" fill="#6B5B3E">野外的无籽葡萄没有种子，会断代——是人年年剪枝，把它留了下来。</text>
+</svg>

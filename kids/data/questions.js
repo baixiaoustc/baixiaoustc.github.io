@@ -92,6 +92,39 @@ window.KQ = {
   ],
   "questions": [
     {
+      "id": "seedless-grape-propagation",
+      "date": "2026-12-06",
+      "kid": "yumi",
+      "age": 9,
+      "question": "无籽葡萄怎么继续生长？怎么流传下来呢？",
+      "subject": "nature",
+      "secondary": "daily",
+      "depth": 3,
+      "figure": "assets/figures/seedless-grape-propagation.svg",
+      "figureEn": "assets/figures/en/seedless-grape-propagation.svg",
+      "figureAlt": "左图：一串葡萄，其中一颗剖开——果肉（子房壁）照样长大，种子停在半路、胚败育只剩小白点；右图：从母株剪下一段枝条，扦插或嫁接后长成一棵和母株一模一样的新藤（克隆）。底部：野外的无籽葡萄没有种子会断代，是人年年剪枝把它留了下来",
+      "oneLine": "无籽葡萄不是「不会长」，是种子在半路停住了；它传代不靠种子，靠人剪下一段枝条去扦插或嫁接——新藤和母株一模一样，等于克隆。野外的无籽葡萄没有种子会断代，是人年年剪枝，把它留了下来。",
+      "points": [
+        "先把两件事分开：结果和繁殖。葡萄的果肉是子房壁膨大成的，不需要种子先发芽；花开了，子房照样长成一粒葡萄。无籽品种的种子走到一半就停住——里面的胚（未来的小苗）败育，有的只留一点软软的小白点，所以吃起来没有硬籽。无籽是品种的基因决定的：有的品种不用授粉就能结果（单性结实），有的是授粉后种子败育（无核白、很多鲜食葡萄），还有的是三倍体（染色体套数是奇数，长不成正常的花粉和卵，像无籽西瓜一样）。",
+        "传代不靠种子，靠枝条。葡萄的枝条上有很多芽，每个芽都藏着一整棵新藤的「图纸」。冬天剪下一段一年生的枝条（叫插条），插进土里，节上长根、芽发新梢——这叫扦插；也可以把枝条接到另一个抗病的根上（砧木），这叫嫁接。新藤的基因和母株一模一样，是复制品、是克隆，不是「孩子」。吐鲁番的无核白、加州的 Thompson Seedless，一百多年都是靠剪枝传下来的同一份无性系：一个品种，很多园子。",
+        "那新的无籽品种怎么来？无籽葡萄自己结不出能发芽的种子，所以育种家不能拿它的籽去种。他们让无籽品种和有籽品种杂交，等结出很小的种子，把里面还没死的胚取出来，放在实验室的培养基上「救」活（叫胚挽救），再长成小苗；或者用秋水仙素等办法做出三倍体，让种子长不成——夏黑就是这样育出来的。风险也要知道：因为所有藤都是克隆，基因几乎一样，遇到一种新病害可能整片葡萄园一起中招（爱尔兰土豆饥荒就是单一品种的教训）；所以果园要留不同的种质、育种要多样化。野外的无籽葡萄没有种子，下一代就断了——它其实是「人替它传代」的。"
+      ],
+      "followUp": "那把无籽葡萄的枝条插进土里，长出来的葡萄还会有籽吗？",
+      "source": "2026-12-06 玉米",
+      "en": {
+        "question": "How do seedless grapes keep growing? How do they get passed down?",
+        "oneLine": "Seedless grapes are not 'unable to grow' — their seeds stop halfway. They are passed on not by seed but by cuttings or grafting: a shoot cut from the mother vine grows into an identical new vine, a clone. In the wild a seedless grape would die out; people keep it alive by pruning and planting shoots year after year.",
+        "points": [
+          "First, separate two things: growing fruit and making the next generation. A grape does not need a seed to sprout before the fruit grows: after flowering, the ovary — the little 'house' around the ovules — swells into flesh. In a seedless variety the seed stops halfway: the embryo (the future seedling) aborts, sometimes leaving only a soft white trace, which is why there is no hard seed to crunch. Seedlessness is written in the variety's genes: some varieties set fruit without pollination (parthenocarpy); others are pollinated but the seed abort (Thompson Seedless and many table grapes); still others are triploid — an odd number of chromosome sets, so they cannot make normal pollen or eggs, like seedless watermelon.",
+          "Passing it on uses shoots, not seeds. A grape shoot carries many buds, and each bud holds a complete blueprint for a new vine. In winter, growers cut a one-year-old shoot (called a cutting), push it into soil, and roots grow at the nodes while buds sprout into new stems — that is cutting propagation. Or they graft the shoot onto a disease-resistant rootstock — that is grafting. The new vine's genes are identical to the mother's: it is a copy, a clone, not a 'child'. The Turpan variety Seedless White and California's Thompson Seedless have been carried on by cuttings for over a century — one clone, many vineyards.",
+          "So where do new seedless varieties come from? A seedless grape cannot produce a seed that will sprout, so breeders cannot simply plant its seeds. They cross a seedless variety with a seeded one, then take the tiny embryo from the developing seed and 'rescue' it on a laboratory medium (embryo rescue), growing it into a seedling; or they create triploids with colchicine and other tools so the seed fails — that is how varieties such as Summer Black were bred. The risk: because every vine is a clone, their genes are almost identical, so a new disease can sweep through a whole vineyard (the Irish potato famine was a lesson in growing one single variety). That is why growers keep diverse genetic resources. And in the wild, a seedless grape leaves no seed and the line would end — humans are the ones who carry it on, year after year."
+        ],
+        "followUp": "If I planted a shoot from a seedless grape, would the grapes on the new vine have seeds?",
+        "figureAlt": "Left: a bunch of grapes, and one grape cut open — the flesh (the ovary wall) grows anyway, while the seed stops halfway and the embryo aborts, leaving only a soft white trace. Right: from the mother vine, cut a shoot, plant it or graft it, and it grows into a new vine identical to the mother — a clone. Bottom: wild seedless grapes have no seeds and would die out; people keep them alive by cutting shoots year after year."
+      },
+      "time": "22:11:28"
+    },
+    {
       "id": "seashell-ocean-sound",
       "date": "2026-11-28",
       "kid": "yumi",
