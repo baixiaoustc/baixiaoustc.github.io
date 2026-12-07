@@ -1,6 +1,6 @@
 /* CH.06 · 支付前的应用设计
    六步入网 / 申请 vs 审核 / 六条脐带 / 需求实质 /
-   流程解耦 / BPM 流程污染 / SSO / Venus 案例 */
+   流程解耦 / BPM 流程污染 / SSO */
 
 (() => {
   'use strict';
@@ -17,7 +17,7 @@
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  const REVEAL = '.sec-head, .kyc-lab, .kyc2, .verify, .umb, .umb-read, .demand, .dec, .bpm, .sso, .venus, .three-law, .quiz';
+  const REVEAL = '.sec-head, .kyc-lab, .kyc2, .verify, .umb, .umb-read, .demand, .dec, .bpm, .sso, .three-law, .quiz';
   $$(REVEAL).forEach((el) => el.classList.add('reveal'));
   if (!reduced && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver((es) => {
@@ -343,14 +343,6 @@
   $('#ssoRun').addEventListener('click', runSso);
   renderSso();
 
-  /* ── §08 Venus ────────────────────────────────────── */
-  function setVenus(v) {
-    $$('#venusTabs button').forEach((b) => b.classList.toggle('is-on', b.dataset.v === v));
-    $$('.venus-body').forEach((b) => b.classList.toggle('is-on', b.dataset.v === v));
-  }
-  $$('#venusTabs button').forEach((b) => b.addEventListener('click', () => setVenus(b.dataset.v)));
-  setVenus('raise');
-
   /* ── §09 自测题折叠 ───────────────────────────────── */
   $$('#quiz .q-item').forEach((q) => q.addEventListener('click', () => q.classList.toggle('is-open')));
 
@@ -406,16 +398,12 @@
     ok('SSO：CAS → 1 次 / 1 密码 / 0:45', $('#ssoLogins').textContent === '1' && $('#ssoPwd').textContent === '1' && $('#ssoTime').textContent === '0:45');
     $('#ssoTabs button[data-s="none"]').click();
 
-    ok('Venus：默认提出', $('#s08 .venus-body[data-v="raise"]').classList.contains('is-on'));
-    setVenus('result');
-    ok('Venus：效果页 = 结果', $('#s08 .venus-body[data-v="result"]').classList.contains('is-on'));
-    setVenus('raise');
 
     ok('自测题：4 道', $$('#quiz .q-item').length === 4);
 
     const fr = $('footer .foot-r');
-    ok('页脚左右导航：第5章 / 第7章待更新 / 章节索引',
-      !!fr && fr.querySelector('a[href="../ch05/"]') && !!fr.querySelector('.foot-soon') &&
+    ok('页脚左右导航：第5章 / 第7章 / 章节索引',
+      !!fr && fr.querySelector('a[href="../ch05/"]') && fr.querySelector('a[href="../ch07/"]') &&
       !!fr.querySelector('a[href="../"]'));
 
     ok('无横向溢出', document.documentElement.scrollWidth <= innerWidth + 1,

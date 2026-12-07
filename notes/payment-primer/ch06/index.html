@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>入网即地基：支付前的应用设计｜一本书读懂支付 · 第 6 章</title>
-<meta name="description" content="《一本书读懂支付》第 6 章可视化笔记：支付前的六个业务活动（签约、申请、审核、批准、接入、开通）、KYC 的两面、支付前参数与支付中/后的六条脐带、需求实质、复杂流程解耦、BPM 流程污染、SSO 单点登录与 Venus 系统改造案例。">
+<meta name="description" content="《一本书读懂支付》第 6 章可视化笔记：支付前的六个业务活动（签约、申请、审核、批准、接入、开通）、KYC 的两面、支付前参数与支付中/后的六条脐带、需求实质、复杂流程解耦、BPM 流程污染、SSO 单点登录。">
 <meta name="theme-color" content="#0E2233">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230E2233'/%3E%3Cpath d='M16 6 L26 16 L16 26 L6 16 Z' fill='none' stroke='%23C8A45C' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23C8A45C'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/style.css">
@@ -16,7 +16,7 @@
 <header class="topbar"><div class="wrap topbar-in">
   <div class="brand"><span class="mark">◆</span><span class="brand-t">STUDY NOTES</span><span class="brand-s">CH.06 / 支付前的应用设计</span></div>
   <nav class="topnav">
-    <a href="#s01">01 六站</a><a href="#s02">02 审核</a><a href="#s03">03 脐带</a><a href="#s04">04 需求</a><a href="#s05">05 解耦</a><a href="#s06">06 BPM</a><a href="#s07">07 SSO</a><a href="#s08">08 Venus</a><a href="#s09">09 收口</a>
+    <a href="#s01">01 六站</a><a href="#s02">02 审核</a><a href="#s03">03 脐带</a><a href="#s04">04 需求</a><a href="#s05">05 解耦</a><a href="#s06">06 BPM</a><a href="#s07">07 SSO</a><a href="#s08">08 收口</a>
   </nav>
 </div></header>
 
@@ -340,133 +340,10 @@
   <div class="aside">关键洞察：<b>SSO 不是「一个密码走天下」，是「一次认证、多处授权」</b>。CAS 发的是有时效的令牌；系统看令牌放行，权限仍由各系统的角色决定。把密码设成一样，风险最大——尤其是 PCI / PII 相关的系统。</div>
 </div></section>
 
-<!-- ═══════════ 08 Venus ═══════════ -->
-<section id="s08" class="sec alt"><div class="wrap">
+<!-- ═══════════ 08 收口 ═══════════ -->
+<section id="s08" class="sec"><div class="wrap">
   <div class="sec-head">
     <span class="sec-no mono">§ 08</span>
-    <h2>Venus 案例：复制旧系统，为什么必然失败</h2>
-    <p class="sec-lead">Venus 的故事不是技术选型失败，是需求提炼失败：把旧系统当模板，功能一模一样地复制，却没问每一步到底要控制什么风险。解耦四刀之后，系统才从「永远追不上海星」变成稳定支撑平台。</p>
-  </div>
-
-  <div class="venus" data-audit-group>
-    <div class="venus-tabs" id="venusTabs">
-      <button data-v="raise" class="is-on">01 提出</button>
-      <button data-v="detour">02 弯路</button>
-      <button data-v="fix">03 调整</button>
-      <button data-v="result">04 效果</button>
-    </div>
-
-    <div class="venus-body is-on" data-v="raise">
-      <div class="venus-panel">
-        <div class="venus-text">
-          <h3>业务暴涨，先加人</h3>
-          <p>公司业务大量增加，销售宣称将会有大量商户入网，要求尽快设计和开发一个管理入网的系统。系统没上线之前，公司先租下办公室，聘请 <b>70 多人</b>做入网的人力资源。</p>
-          <p>入网部门用了一款基于互联网的 BPM（海星系统），本来是给 OA 用的：能处理财会报销、员工申请，但只能管有限的目标文档和数据，也缺少二次开发 API 去对接其他系统。</p>
-          <p>于是单独成立项目组：<b>1 名架构师、4–6 名研发工程师、1 名产品经理</b>，内部命名 Venus。入网团队大多是非计算机专业的业务运营，能忠实执行既定流程，但缺少深入思考和提高效率的意识；业务一多，唯一手段就是继续招人。</p>
-        </div>
-        <div class="venus-metrics">
-          <span class="mono">PROJECT SETUP</span>
-          <div class="venus-metric"><span>临时入网人力</span><b class="bad">70+ 人</b></div>
-          <div class="venus-metric"><span>项目组</span><b>1 + 4~6 + 1</b></div>
-          <div class="venus-metric"><span>旧流程工具</span><b>海星 BPM（OA）</b></div>
-          <div class="venus-metric"><span>目标</span><b>快速应对入网</b></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="venus-body" data-v="detour">
-      <div class="venus-panel">
-        <div class="venus-text">
-          <h3>把「像海星」当成了需求</h3>
-          <p>产品经理和架构师很敬业：走访业务运营，认真记录海星 BPM 的现有流程和各种案件状态，然后在 .NET 平台上不打折扣地复制功能。没出个把月就交付使用。</p>
-          <p>用户的反馈一直是拿 Venus 和海星对比：海星有什么，Venus 就要有什么，最好一模一样。</p>
-          <p class="venus-quote">「无论再怎么做，Venus 永远不会是海星。系统方向和逻辑错了：该做的是提炼入网流程的业务需求——有几个过程？每个控制点要控制什么风险？哪些机器做、哪些人工做、哪些人机配合？而不是倾全力模仿海星。」</p>
-          <p>上线后：成百上千个数据项在录入、审核、批准各阶段都有各自不同的状态；系统会检查状态，一个不对就不往下走。结果 DBA 每天人工修数据项状态，<b>卡在哪里就修到哪里</b>，永无休止。</p>
-        </div>
-        <div class="venus-metrics">
-          <span class="mono">DETOUR / FAILURE MODE</span>
-          <div class="venus-metric"><span>需求来源</span><b class="bad">模仿旧系统</b></div>
-          <div class="venus-metric"><span>状态管理</span><b class="bad">一条记录几十个</b></div>
-          <div class="venus-metric"><span>一个状态不对</span><b class="bad">整条不走</b></div>
-          <div class="venus-metric"><span>DBA</span><b class="bad">每天改库</b></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="venus-body" data-v="fix">
-      <div class="venus-panel">
-        <div class="venus-text">
-          <h3>四刀，把紧耦合拆开</h3>
-          <p>研发一年多、效果不彰，公司介入：花大量时间了解现状，发现数据状态与系统约束的矛盾，也发现真实需求无法被提炼。于是做了四件事：</p>
-          <p>① 把系统按签约、录入、审核、批准、开通五个阶段彻底解耦，每个阶段都是独立服务，其他流程怎么变，这段代码都相对独立。</p>
-          <p>② 引入消息队列，把不同服务之间的数据交换改成异步；上下游只通过消息队列或数据库表做必要关联，一个服务出问题不殃及池鱼。</p>
-          <p>③ 增强每个独立服务内部的聚合力，降低相互耦合度，让研发聚焦自己的领域，需要同时关注的目标数量大幅减少。</p>
-          <p>④ 按真实需求重新抽象各服务的内在逻辑与外在关联，大幅减少虚假功能；从满足 KYC 真实需要出发设计，引导用户适应新系统。</p>
-        </div>
-        <div class="venus-metrics">
-          <span class="mono">ARCHITECTURE FIX</span>
-          <div class="venus-metric"><span>服务数</span><b>5 个独立服务</b></div>
-          <div class="venus-metric"><span>服务间通信</span><b>消息队列（异步）</b></div>
-          <div class="venus-metric"><span>耦合方式</span><b class="good">消息 / 数据表</b></div>
-          <div class="venus-metric"><span>功能取舍</span><b>砍虚假需求</b></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="venus-body" data-v="result">
-      <div class="venus-panel">
-        <div class="venus-text">
-          <h3>从「火烧战船」到支撑平台</h3>
-          <p>改造后，系统与海星在使用方法和习惯上有差异，但更贴近 KYC 的真实业务需求。系统不再一荣皆荣、一损俱损；直接修改数据状态适应流程的事情大幅减少，直到最后彻底消失。</p>
-          <p>为了改善易用性，又提出<b>录入移动化、审核智能化、批准自动化</b>。系统经受住了多次重大活动验证，并开始提供给其他机构使用，成为该支付机构稳定可靠且不可或缺的关键业务支撑系统。</p>
-        </div>
-        <div class="venus-metrics">
-          <span class="mono">RESULT</span>
-          <div class="venus-metric"><span>DBA 改库</span><b class="good">→ 0</b></div>
-          <div class="venus-metric"><span>单点故障影响</span><b class="good">一条链 → 一个服务</b></div>
-          <div class="venus-metric"><span>易用性</span><b>移动化 · 智能化 · 自动化</b></div>
-          <div class="venus-metric"><span>复用</span><b class="good">提供给其他机构</b></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="venus-cmp">
-      <div class="vc-col before">
-        <span class="k mono">BEFORE / 同步紧耦合</span>
-        <h4>一条记录、一条链</h4>
-        <div class="vc-flow">
-          <div class="vc-node">签约</div>
-          <div class="vc-node">录入</div>
-          <div class="vc-node bad">审核 → 状态不对，整条停</div>
-          <div class="vc-node">批准</div>
-          <div class="vc-node">开通</div>
-          <div class="vc-node bad">DBA 每天改库，卡哪修哪</div>
-        </div>
-        <p class="vc-note">功能复制得越像，状态越多；状态越多，越需要一个 DBA 天天守着数据库。</p>
-      </div>
-      <div class="vc-col after">
-        <span class="k mono">AFTER / 异步解耦</span>
-        <h4>五个服务、一条消息总线</h4>
-        <div class="vc-flow">
-          <div class="vc-node good">签约服务</div>
-          <div class="vc-node good">录入服务</div>
-          <div class="vc-node good">审核服务</div>
-          <div class="vc-node good">批准服务</div>
-          <div class="vc-node good">开通服务</div>
-          <div class="vc-bus">MESSAGE QUEUE / 必要关联</div>
-        </div>
-        <p class="vc-note">每个服务能独立失败；一个停住，其他照常。系统从「一条链」变成「五个能站住的段」。</p>
-      </div>
-    </div>
-  </div>
-
-  <div class="aside">关键洞察：<b>复制旧系统，是把旧问题复制一遍</b>。真正的需求不是「海星有什么」，是「每一步要控制什么风险、哪些该机器做、哪些该人做」。架构调整的第一步，永远是需求重新抽象。</div>
-</div></section>
-
-<!-- ═══════════ 09 收口 ═══════════ -->
-<section id="s09" class="sec"><div class="wrap">
-  <div class="sec-head">
-    <span class="sec-no mono">§ 09</span>
     <h2>收口：把门口守住，是后两章的天花板</h2>
     <p class="sec-lead">这一章没有架构图，只有边界。六条铁律和四道自测，把「支付前」从行政流程拉回系统设计：入网不是盖章，是把合同翻译成后面的计费、风控、结算能读懂的参数。</p>
   </div>
@@ -491,7 +368,7 @@
 <footer><div class="wrap">
   <div>
     <p class="mono">CHAPTER VISUAL NOTES / 2026-11-25</p>
-    <p>入网即地基：六步入网、六条参数脐带、需求实质、流程解耦、BPM 的边界、SSO 的 token 与 Venus 的四刀。原书：陈斌《一本书读懂支付》第 6 章「支付前的应用设计」 · <a href="https://book.douban.com/subject/36422205/" target="_blank" rel="noopener">豆瓣条目</a></p>
+    <p>入网即地基：六步入网、六条参数脐带、需求实质、流程解耦、BPM 的边界、SSO 的 token。原书：陈斌《一本书读懂支付》第 6 章「支付前的应用设计」 · <a href="https://book.douban.com/subject/36422205/" target="_blank" rel="noopener">豆瓣条目</a></p>
   </div>
   <div class="foot-r mono">
     <a href="../ch05/">← 第 5 章</a>

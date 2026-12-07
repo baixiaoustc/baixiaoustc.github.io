@@ -614,7 +614,7 @@ input[type="range"]::-webkit-slider-thumb{ -webkit-appearance:none; width:14px; 
 /* ══════════════════════════════════════════════════════════
    CH.06 · 支付前的应用设计
    六站入网 / 申请 vs 审核 / 六条脐带 / 需求实质 /
-   流程解耦 / BPM / SSO / Venus
+   流程解耦 / BPM / SSO
    ══════════════════════════════════════════════════════════ */
 
 /* ── HERO 六站导轨 ─────────────────────────────────────── */
@@ -840,40 +840,6 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; background: v
 .sso-note { margin: 14px 0 0; font-size: 11.5px; color: var(--dim); line-height: 1.75; }
 .sso-note b { color: var(--text); }
 
-/* ── §08 Venus ────────────────────────────────────────── */
-.venus { border: 1px solid var(--line); background: rgba(10, 25, 37, .45); padding: 22px 24px; }
-.venus-tabs { display: inline-flex; border: 1px solid var(--line); margin-bottom: 18px; }
-.venus-tabs button { appearance: none; border: 0; background: none; color: var(--dim); font-family: var(--mono); font-size: 11px; padding: 9px 16px; cursor: pointer; transition: .2s; }
-.venus-tabs button.is-on { background: var(--gold-soft); color: var(--gold); }
-.venus-body { display: none; }
-.venus-body.is-on { display: block; }
-.venus-panel { display: grid; grid-template-columns: 1.1fr .9fr; gap: 20px; }
-.venus-text { font-size: 13px; color: var(--dim); line-height: 1.85; }
-.venus-text h3 { margin: 0 0 8px; font-size: 20px; color: var(--text); font-weight: 600; }
-.venus-text p { margin: 0 0 10px; }
-.venus-text b { color: var(--gold); }
-.venus-quote { border-left: 2px solid var(--gold-dim); padding: 2px 0 2px 14px; color: var(--text); font-size: 13px; line-height: 1.8; margin: 12px 0 0; }
-.venus-metrics { border: 1px solid var(--line); padding: 16px 18px; background: rgba(8, 21, 31, .45); }
-.venus-metrics .mono { font-size: 9px; letter-spacing: .14em; color: var(--dimmer); }
-.venus-metric { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line-soft); font-size: 11.5px; color: var(--dim); }
-.venus-metric:last-child { border-bottom: 0; }
-.venus-metric b { color: var(--text); font-family: var(--mono); font-size: 13px; text-align: right; }
-.venus-metric b.bad { color: #E0A39B; }
-.venus-metric b.good { color: var(--green); }
-
-.venus-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
-.vc-col { border: 1px solid var(--line); padding: 16px; background: rgba(8, 21, 31, .45); }
-.vc-col.before { border-top: 2px solid var(--red); }
-.vc-col.after { border-top: 2px solid var(--green); }
-.vc-col .k { font-size: 9px; letter-spacing: .16em; color: var(--dimmer); }
-.vc-col h4 { margin: 6px 0 10px; font-size: 16px; font-weight: 600; }
-.vc-flow { display: flex; flex-direction: column; gap: 5px; }
-.vc-node { border: 1px solid var(--line-soft); padding: 7px 9px; font-size: 11px; color: var(--dim); }
-.vc-node.bad { border-color: rgba(196, 87, 74, .5); background: var(--red-soft); color: #E0A39B; }
-.vc-node.good { border-color: rgba(111, 169, 139, .4); }
-.vc-bus { border: 1px dashed var(--gold-dim); text-align: center; padding: 5px; font-family: var(--mono); font-size: 9px; color: var(--gold); margin: 3px 0; }
-.vc-note { margin: 10px 0 0; font-size: 11px; color: var(--dimmer); line-height: 1.7; }
-
 /* ── 响应式 ───────────────────────────────────────────── */
 @media (max-width: 1000px) {
   .hero-rail { grid-template-columns: repeat(3, 1fr); }
@@ -888,11 +854,10 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; background: v
   .umb-mid p { max-width: none; }
   .umb-col.right { display: grid; grid-template-columns: 1fr 1fr; }
   .umb-col.right .k { grid-column: 1 / -1; }
-  .demand-grid, .case-edit .demand-grid, .dec-grid, .venus-panel { grid-template-columns: 1fr; }
+  .demand-grid, .case-edit .demand-grid, .dec-grid { grid-template-columns: 1fr; }
   .bpm-top { grid-template-columns: 1fr; }
   .sso-grid { grid-template-columns: repeat(4, 1fr); }
   .sso-metrics { grid-template-columns: 1fr; }
-  .venus-cmp { grid-template-columns: 1fr; }
 }
 @media (max-width: 700px) {
   .hero-rail { grid-template-columns: repeat(2, 1fr); }
@@ -905,13 +870,12 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; background: v
   .verify { padding: 16px; }
   .verify-grid { grid-template-columns: 1fr; }
   .umb-col.right { grid-template-columns: 1fr; }
-  .demand, .dec, .bpm, .sso, .venus { padding: 16px; }
+  .demand, .dec, .bpm, .sso { padding: 16px; }
   .bpm-list { grid-template-columns: 1fr; }
   .bpm-big b { font-size: 30px; }
   .sso-grid { grid-template-columns: repeat(2, 1fr); }
-  .case-tabs, .verify-tabs, .dec-tabs, .sso-tabs, .venus-tabs { display: flex; flex-wrap: wrap; width: 100%; }
+  .case-tabs, .verify-tabs, .dec-tabs, .sso-tabs { display: flex; flex-wrap: wrap; width: 100%; }
   .case-tabs button, .verify-tabs button { flex: 1; padding: 8px 6px; font-size: 10px; }
-  .venus-tabs button { flex: 1; padding: 8px 6px; font-size: 10px; }
   .edit-chain .ec { padding: 10px; }
   .sso-tile b { font-size: 10.5px; }
 }
