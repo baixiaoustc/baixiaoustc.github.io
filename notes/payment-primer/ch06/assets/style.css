@@ -613,7 +613,7 @@ input[type="range"]::-webkit-slider-thumb{ -webkit-appearance:none; width:14px; 
   box-shadow:0 0 0 4px rgba(200,164,92,.16); }
 /* ══════════════════════════════════════════════════════════
    CH.06 · 支付前的应用设计
-   六站入网 / 申请 vs 审核 / 六条脐带 / 需求实质 /
+   六站入网 / 申请 vs 审核 / 六组主数据 / 需求实质 /
    流程解耦 / BPM / SSO
    ══════════════════════════════════════════════════════════ */
 
@@ -694,7 +694,7 @@ input[type="range"]::-webkit-slider-thumb{ -webkit-appearance:none; width:14px; 
 .vg .vg-s { display: inline-block; margin-top: 8px; font-family: var(--mono); font-size: 9px; letter-spacing: .1em; padding: 2px 7px; border: 1px solid var(--line); color: var(--dimmer); }
 .vg.is-found .vg-s { border-color: var(--gold-dim); color: var(--gold); }
 
-/* ── §03 六条脐带 ──────────────────────────────────────── */
+/* ── §03 六组主数据 ──────────────────────────────────────── */
 .umb { display: grid; grid-template-columns: 280px 1fr 330px; gap: 0; border: 1px solid var(--line); background: rgba(10, 25, 37, .45); }
 .umb-col { padding: 20px 18px; display: flex; flex-direction: column; gap: 7px; }
 .umb-col .k { font-size: 9px; letter-spacing: .18em; color: var(--dimmer); margin-bottom: 4px; }

@@ -1,5 +1,5 @@
 /* CH.06 · 支付前的应用设计
-   六步入网 / 申请 vs 审核 / 六条脐带 / 需求实质 /
+   六步入网 / 申请 vs 审核 / 六组主数据 / 需求实质 /
    流程解耦 / BPM 流程污染 / SSO */
 
 (() => {
@@ -141,7 +141,7 @@
   renderVerifyGrid();
   setVerify(0);
 
-  /* ── §03 六条脐带 ─────────────────────────────────── */
+  /* ── §03 六组主数据 ─────────────────────────────────── */
   const UMB = {
     fee: {
       k: '连接 01 / RATE → BILLING',
@@ -363,9 +363,9 @@
     ok('审核：4 格都标记已核实', $$('#verifyGrid .vg.is-found').length === 4);
     setVerify(0);
 
-    ok('脐带：默认费率 → 计费', $('#umbText').textContent.includes('5 种') && $('#s03 .umb-target[data-t="fee"]').classList.contains('is-on'));
+    ok('主数据：默认费率 → 计费', $('#umbText').textContent.includes('5 种') && $('#s03 .umb-target[data-t="fee"]').classList.contains('is-on'));
     setUmb('bank');
-    ok('脐带：银行账户 → 别人的账户', $('#umbText').textContent.includes('别人的账户') && $('#s03 .umb-target[data-t="bank"]').classList.contains('is-on'));
+    ok('主数据：银行账户 → 别人的账户', $('#umbText').textContent.includes('别人的账户') && $('#s03 .umb-target[data-t="bank"]').classList.contains('is-on'));
     setUmb('fee');
 
     ok('需求：10 份 → 先别做', $('#dcVerdict').textContent === '先别做' && $('#dcSave').textContent === '0 人');
