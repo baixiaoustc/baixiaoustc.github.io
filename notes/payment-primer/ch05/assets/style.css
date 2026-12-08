@@ -1888,3 +1888,20 @@ input[type="range"] { width: 100%; margin: 10px 0 4px; accent-color: var(--gold)
   .sg-cards { grid-template-columns: 1fr; }
   .sg-head b { margin-left: 0; }
 }
+
+/* ── footer（对齐第 2 / 3 章的简洁左右导航） ──────────────── */
+footer { border-top: 1px solid var(--line); padding: 44px 0 40px; margin-top: 0; }
+footer .wrap { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; flex-wrap: nowrap; }
+footer .wrap > div:first-child { flex: 1 1 0; min-width: 0; }
+footer p { margin: 0 0 6px; font-size: 11px; color: var(--dimmer); line-height: 1.7; }
+footer p.mono { font-size: 9px; letter-spacing: .16em; color: var(--gold-dim); }
+footer a { color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--gold-dim); }
+footer .foot-r { display: flex; align-items: center; gap: 18px; }
+footer .foot-r a { border-bottom: 0; font-size: 10px; letter-spacing: .08em; }
+.foot-soon { font-size: 10px; letter-spacing: .08em; color: var(--dimmer); opacity: .55; }
+@media (max-width: 700px) {
+  footer .wrap { flex-wrap: wrap; }
+  footer .wrap > div:first-child { flex-basis: 100%; }
+  footer .foot-r { gap: 12px; }
+  .foot-soon { display: none; }
+}
