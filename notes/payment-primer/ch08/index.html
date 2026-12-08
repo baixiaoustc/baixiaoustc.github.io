@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>付完不是结束：支付后的应用设计｜一本书读懂支付 · 第 8 章</title>
+<meta name="description" content="《一本书读懂支付》第 8 章可视化笔记：支付后的四个环节（对账、结算、出款、报告）、两段对账、单边账与金额差错、调账、对账系统的准确/及时/可扩、分布式分片、结算的两种方法、BPM 出款三岗、BOSS 与 MBOSS、报告聚合。">
+<meta name="theme-color" content="#0E2233">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230E2233'/%3E%3Cpath d='M16 6 L26 16 L16 26 L6 16 Z' fill='none' stroke='%23C8A45C' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23C8A45C'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<div class="scrollbar"><i id="progress"></i></div>
+
+<header class="topbar"><div class="wrap topbar-in">
+  <div class="brand"><span class="mark">◆</span><span class="brand-t">STUDY NOTES</span><span class="brand-s">CH.08 / 支付后的应用设计</span></div>
+  <nav class="topnav">
+    <a href="#s01">01 四关</a><a href="#s02">02 对账</a><a href="#s03">03 差错</a><a href="#s04">04 可扩</a><a href="#s05">05 结算</a><a href="#s06">06 出款</a><a href="#s07">07 报告</a><a href="#s08">08 收口</a>
+  </nav>
+</div></header>
+
+<!-- ═══════════ HERO ═══════════ -->
+<section class="hero"><div class="wrap hero-in">
+  <div class="hero-meta mono"><span>BOOK</span><span>一本书读懂支付</span><span>陈斌 · 第 8 章</span><span>2026-12-08</span></div>
+  <h1 class="hero-title">付完不是结束，<br>四道关才算到账</h1>
+  <p class="hero-sub">支付成功后，钱并不会立刻进商户口袋。要先对账（两段比对），再结算（算清备付金与处理费），再出款（制单、审批、划拨），最后用报告把数据折叠成经营信号。四道关，任何一道对不上，出款就得停。</p>
+
+  <div class="hero-rail four" data-audit-group>
+    <a class="hr hi" href="#s01" data-i="0"><b class="mono">GATE 01</b><i>对账</i><em>笔数 · 金额 · 差错</em></a>
+    <a class="hr" href="#s01" data-i="1"><b class="mono">GATE 02</b><i>结算</i><em>备付金 · 处理费</em></a>
+    <a class="hr" href="#s01" data-i="2"><b class="mono">GATE 03</b><i>出款</i><em>制单 · 审批 · 划拨</em></a>
+    <a class="hr" href="#s01" data-i="3"><b class="mono">GATE 04</b><i>报告</i><em>聚合 · 分析 · 回声</em></a>
+  </div>
+  <div class="hero-rail-cap mono">从「支付成功」到「钱到账」，还差四道关 · 点任意一关看细节 →</div>
+
+  <div class="hero-stats">
+    <div class="stat"><b>4<small>环节</small></b><span>对账 / 结算 / 出款 / 报告</span></div>
+    <div class="stat"><b>2<small>段</small></b><span>商户↔机构，机构↔银行</span></div>
+    <div class="stat"><b>2<small>种</small></b><span>结算方法：现用现算 / 逐笔入账</span></div>
+    <div class="stat"><b>3<small>个</small></b><span>报告时间维度：年 / 月 / 日</span></div>
+  </div>
+
+  <div class="stamp"><div class="stamp-in mono">PAY<br>SETTLED<br>4 GATES<br>2 LEDGERS</div></div>
+</div></section>
+
+<!-- ═══════════ 01 四道关 ═══════════ -->
+<section id="s01" class="sec"><div class="wrap">
+  <div class="sec-head">
+    <span class="sec-no mono">§ 01</span>
+    <h2>四道关：支付后是一条收尾流水线</h2>
+    <p class="sec-lead">书里把支付后的活动归成四件：对账、结算、出款、报告。它们不是四个孤立后台，而是一条有先后依赖的流水线：对账是前提，结算是核心，出款是动作，报告是回声。每一关都有输入、产出和最容易坏的地方。</p>
+  </div>
+
+  <div class="kyc-lab kyc4" data-audit-group>
+    <div class="kyc-rail" id="gateRail">
+      <button class="kc is-on" data-k="check"><span class="kc-n mono">GATE 01</span><b>对账</b><span class="kc-s">笔数 · 金额</span></button>
+      <button class="kc" data-k="settle"><span class="kc-n mono">GATE 02</span><b>结算</b><span class="kc-s">备付金 · 费用</span></button>
+      <button class="kc" data-k="payout"><span class="kc-n mono">GATE 03</span><b>出款</b><span class="kc-s">制单 · 审批</span></button>
+      <button class="kc" data-k="report"><span class="kc-n mono">GATE 04</span><b>报告</b><span class="kc-s">聚合 · 分析</span></button>
+    </div>
+
+    <div class="kyc-read">
+      <div class="kyc-side">
+        <span class="k mono" id="gateK">GATE 01 / RECONCILE</span>
+        <h3 id="gateName">对账</h3>
+        <p id="gateWho">商户台账 ↔ 支付机构 ↔ 银行明细</p>
+        <div class="kyc-prog"><i id="gateProg"></i></div>
+        <span class="kyc-prog-t mono" id="gateProgT">1 / 4</span>
+      </div>
+      <div class="kyc-main">
+        <div class="kyc-box"><span class="k mono">输入</span><p id="gateIn"></p></div>
+        <div class="kyc-box"><span class="k mono">动作</span><p id="gateAct"></p></div>
+        <div class="kyc-box"><span class="k mono">产出</span><p id="gateOut"></p></div>
+        <div class="kyc-box"><span class="k mono">最容易坏在哪</span><p id="gateRisk" class="hot"></p></div>
+        <div class="kyc-box"><span class="k mono">系统落点</span><p id="gateSys"></p></div>
+        <div class="kyc-box"><span class="k mono" id="gateNextK">下一关要看它</span><p id="gateNext"></p></div>
+        <div class="kyc-box wide"><span class="k mono" id="gateExtraK">这一段的关键数字</span><p id="gateExtra"></p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="aside">关键洞察：<b>支付后不是「付完就完事」，而是「账实相符」的收尾</b>。对账把三方记录逐笔对上，结算把对平的结果算成钱，出款把钱真正划出去，报告把这一切留痕并变成经营信号。</div>
+</div></section>
+
+<!-- ═══════════ 02 两段对账 ═══════════ -->
+<section id="s02" class="sec alt"><div class="wrap">
+  <div class="sec-head">
+    <span class="sec-no mono">§ 02</span>
+    <h2>两段对账：不是三方坐一桌</h2>
+    <p class="sec-lead">对账不是商户、支付机构、银行同时开会。书里写得很清楚：先由商户把自己记录的明细，与支付机构记载的处理记录比对；再由支付机构把处理明细，与银行返回的清算明细比对。两段都比平，才能进入结算。</p>
+  </div>
+
+  <div class="rec" data-audit-group>
+    <div class="rec-head">
+      <span class="k mono">TWO-STAGE MATCH / 两段比对</span>
+      <div class="rec-actions">
+        <button class="btn" id="btnRec">开始对账</button>
+        <button class="btn ghost" id="btnRecReset">↻ 重置</button>
+      </div>
+    </div>
+
+    <div class="rec-grid">
+      <div class="rec-book" id="rbM">
+        <span class="mono">MERCHANT / 商户台账</span>
+        <b>1,000<small>笔</small></b>
+        <em>100,000.00 元</em>
+        <p>商户自己记的「已发出」明细</p>
+      </div>
+      <div class="rec-link" id="link1">
+        <span class="mono">① 商户 ↔ 机构</span>
+        <i>→</i>
+        <strong id="l1">待比对</strong>
+      </div>
+      <div class="rec-book" id="rbP">
+        <span class="mono">PSP / 支付机构</span>
+        <b>1,000<small>笔</small></b>
+        <em>100,000.00 元</em>
+        <p>支付系统保存的处理记录</p>
+      </div>
+      <div class="rec-link" id="link2">
+        <span class="mono">② 机构 ↔ 银行</span>
+        <i>→</i>
+        <strong id="l2">待比对</strong>
+      </div>
+      <div class="rec-book bank" id="rbB">
+        <span class="mono">BANK / 银行明细</span>
+        <b>999<small>笔</small></b>
+        <em>99,900.00 元</em>
+        <p>金融机构返回的清算明细</p>
+      </div>
+    </div>
+
+    <div class="rec-out">
+      <div class="ro-row"><span>对账结果</span><b id="recVerdict">待对账</b></div>
+      <div class="ro-row"><span>差异</span><b id="recDiff">—</b></div>
+      <div class="ro-row hi"><span>下一步</span><b id="recNext">先跑两段比对</b></div>
+    </div>
+  </div>
+
+  <div class="aside">关键洞察：<b>对账的本质是「账实相符」</b>。商户记的、机构记的、银行记的，是三本账；先比商户与机构，再比机构与银行。第一段对不上，问题在商户侧；第二段对不上，问题在机构或银行侧。</div>
+</div></section>
+
+<!-- ═══════════ 03 差错 ═══════════ -->
+<section id="s03" class="sec"><div class="wrap">
+  <div class="sec-head">
+    <span class="sec-no mono">§ 03</span>
+    <h2>差错不是一种：单边账、金额差错、调账</h2>
+    <p class="sec-lead">对账结果不一致，就要做差错处理。书里列了三类：单边账（一方少了记录）、金额差错（笔数相同但金额不同）、以及无法通过补记解决时的调账。前两类先查清原因，最后一类是严肃的会计操作。</p>
+  </div>
+
+  <div class="err" data-audit-group>
+    <div class="err-tabs" id="errTabs">
+      <button class="is-on" data-e="single">CASE 01 · 单边账</button>
+      <button data-e="amount">CASE 02 · 金额差错</button>
+      <button data-e="adjust">CASE 03 · 调账</button>
+    </div>
+
+    <div class="err-grid">
+      <div class="err-case">
+        <span class="k mono" id="errK">CASE 03 / ADJUSTMENT</span>
+        <h3 id="errName">调账</h3>
+        <p id="errDesc"></p>
+        <div class="err-nums" id="errNums"></div>
+      </div>
+      <div class="err-read">
+        <div class="er-box"><span class="k mono">常见原因</span><p id="errWhy"></p></div>
+        <div class="er-box"><span class="k mono">处理动作</span><p id="errHow"></p></div>
+        <div class="er-box"><span class="k mono">谁来做</span><p id="errWho"></p></div>
+        <div class="er-box"><span class="k mono">能不能自动修</span><p id="errAuto"></p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="aside">关键洞察：<b>差错处理的第一原则是「先查清，再改账」</b>。单边账先查有没有滞后记录，金额差错要双方联查定位；调账不是技术修数，是会计操作，必须说明原委、严格审批、全程留痕，备日后审计。</div>
+</div></section>
+
+<!-- ═══════════ 04 对账系统三条件 ═══════════ -->
+<section id="s04" class="sec alt"><div class="wrap">
+  <div class="sec-head">
+    <span class="sec-no mono">§ 04</span>
+    <h2>对账系统：准确、及时、可扩</h2>
+    <p class="sec-lead">对账是结算的前提，所以对账系统必须可靠。书里给了三个条件：准确性（日切对齐、数据完整）、及时性（日切后、运营上班前看到结果，给商户的数据按约定格式与方式交付）、扩展性（10 万笔 10 分钟，20 万笔不该变 20 分钟）。</p>
+  </div>
+
+  <div class="cond3" data-audit-group>
+    <div><span class="mono">COND 01</span><b>准确</b><p>支付机构与银行的日切时间要对齐，两侧数据要全、口径要同。日切差一点，整批对不上。</p></div>
+    <div><span class="mono">COND 02</span><b>及时</b><p>日切后、运营上班前出结果；不能拖几周。给商户的数据按约定时间、格式、地址与方式（SFTP / 邮件 / 云存储 / 网络应用）交付。</p></div>
+    <div><span class="mono">COND 03</span><b>可扩</b><p>水平扩展：10 万笔 10 分钟；20 万笔应在 10–20 分钟，甚至 12 分钟，而不是线性变 20 分钟。</p></div>
+  </div>
+
+  <div class="scal" data-audit-group>
+    <div class="scal-ctl">
+      <label class="ctl-k" for="scalRange">日交易量 <b id="scalVol">10 万笔</b></label>
+      <input type="range" id="scalRange" min="10" max="50" step="10" value="10">
+      <div class="ctl-scale mono"><i>10 万</i><i>30 万</i><i>50 万</i></div>
+    </div>
+
+    <div class="scal-grid">
+      <div class="scal-steps">
+        <div class="sstep is-on" data-s="1"><span class="mono">N01</span><b>按机构分类</b><p>不同银行 / 金融机构的对账文件格式不同，先分组。</p></div>
+        <div class="sstep" data-s="2"><span class="mono">N02</span><b>按时间或请求 ID 排序</b><p>排序后再切段，保证同一笔不会跨段丢。</p></div>
+        <div class="sstep" data-s="3"><span class="mono">N03</span><b>均匀分成多段</b><p>太长执行久，太短浪费 I/O；每段约 5 万笔。</p></div>
+        <div class="sstep" data-s="4"><span class="mono">N04</span><b>每段独立并行</b><p>不同程序、独立运行空间，互不阻塞。</p></div>
+        <div class="sstep" data-s="5"><span class="mono">N05</span><b>归并差错表</b><p>按差错类别或 ID 排序，交给运营处理。</p></div>
+      </div>
+
+      <div class="scal-out">
+        <div class="so-row"><span>分片数</span><b class="mono" id="scalShards">2</b></div>
+        <div class="so-row"><span>单片数据量</span><b class="mono" id="scalPer">5 万笔</b></div>
+        <div class="so-row hi"><span>对账耗时</span><b class="mono" id="scalTime">10 分钟</b></div>
+        <div class="scal-bars" id="scalBars"></div>
+        <p class="scal-note" id="scalNote">10 万笔 / 10 分钟。把数据段切小、并行跑，20 万笔才不会变成 20 分钟。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="aside">关键洞察：<b>扩展性不是「买更多机器」，是「把对账拆对」</b>：按机构分类 → 按时间或 ID 排序 → 均分成段 → 每段独立并行 → 结果归并到差错表。拆得对，规模上去，时间才不会等比例上去。</div>
+</div></section>
+
+<!-- ═══════════ 05 结算两种方法 ═══════════ -->
+<section id="s05" class="sec"><div class="wrap">
+  <div class="sec-head">
+    <span class="sec-no mono">§ 05</span>
+    <h2>结算两种方法：现用现算，还是逐笔入账</h2>
+    <p class="sec-lead">结算是支付后的核心。书里给了两种做法：方法 A 在结算周期到来时，把本期支付记录一次性拉出来求和、算费；方法 B 在每笔支付完成时就计费，把备付金与处理费记入账务、更新账户，结算日只查余额。两种都能结算，但可靠性不同。</p>
+  </div>
+
+  <div class="settle" data-audit-group>
+    <div class="settle-ctl">
+      <div class="seg" id="stMethods">
+        <button class="is-on" data-m="a">方法 A · 现用现算</button>
+        <button data-m="b">方法 B · 逐笔入账</button>
+      </div>
+      <div class="settle-actions">
+        <button class="btn" id="btnSettle">推进到结算日 →</button>
+        <button class="btn ghost" id="btnSettleReset">↻ 重置</button>
+      </div>
+    </div>
+
+    <div class="settle-top">
+      <div class="st-facts">
+        <div class="fact"><span>日交易量</span><b>10 万笔</b></div>
+        <div class="fact"><span>笔均金额</span><b>100 元</b></div>
+        <div class="fact"><span>协议费率</span><b>0.6%</b></div>
+        <div class="fact"><span>日处理费</span><b>6 万元</b></div>
+      </div>
+      <div class="st-days" id="stDays"></div>
+    </div>
+
+    <div class="st-types">
+      <div class="st-type"><span class="mono">CYCLE 01 · T+N</span><b>按天结算</b><p>支付完成后第 N 天结算。</p></div>
+      <div class="st-type"><span class="mono">CYCLE 02 · DATE</span><b>固定日期</b><p>每周或每月某一天，例如每月 28 日。</p></div>
+      <div class="st-type"><span class="mono">CYCLE 03 · AMOUNT</span><b>固定金额</b><p>商户累计备付金达到阈值时启动。</p></div>
+      <div class="st-type"><span class="mono">CYCLE 04 · INTERVAL</span><b>固定周期</b><p>签约后首笔交易日起，每 N 天结算一次。</p></div>
+    </div>
+
+    <div class="settle-grid">
+      <div class="st-out">
+        <div class="so-row"><span>已入账</span><b class="mono" id="stPosted">0 笔</b></div>
+        <div class="so-row"><span>待计算</span><b class="mono" id="stPending">3,000,000 笔</b></div>
+        <div class="so-row"><span>可查备付金</span><b class="mono" id="stAvail">—</b></div>
+        <div class="so-row hi"><span>月底结算压力</span><b id="stPressure">待结算</b></div>
+        <p class="settle-note" id="stNote">方法 A：一个月 30 天，月底一次算 300 万笔；方法 B：每天 10 万笔入账，月底只查账户。</p>
+      </div>
+
+      <div class="st-compare" id="stCompare">
+        <div class="stc-row stc-head"><span>维度</span><b>方法 A</b><b>方法 B</b></div>
+        <div class="stc-row"><span>计算时点</span><b>结算日一次</b><b>每笔完成即算</b></div>
+        <div class="stc-row"><span>月底计算量</span><b>300 万行</b><b>0 行，只查账户</b></div>
+        <div class="stc-row"><span>平衡验证</span><b>不靠账户，难验证</b><b>账户关系可验证</b></div>
+        <div class="stc-row"><span>备付金可见</span><b>结算日才知道</b><b>随时可查</b></div>
+        <div class="stc-row"><span>T+0 支持</span><b>难</b><b>可以</b></div>
+        <div class="stc-row"><span>实现复杂度</span><b>低，不需账务 / 账户</b><b>高，要账务 + 账户</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="aside">关键洞察：<b>方法 A 简单，方法 B 靠谱</b>。A 是「现用现算」，月底结算日集中算 300 万行，压力大，而且没有账户关系可供平衡验证；B 把计费摊到每笔支付，月底查账户就能出结算结果，备付金随时可见，还能支持 T+1 / T+0。代价是要建设账务与账户。</div>
+</div></section>
+
+<!-- ═══════════ 06 出款与 BPM ═══════════ -->
+<section id="s06" class="sec alt"><div class="wrap">
+  <div class="sec-head">
+    <span class="sec-no mono">§ 06</span>
+    <h2>出款：三双眼睛，一笔划拨</h2>
+    <p class="sec-lead">出款是结算完成后，支付机构向商户合同指定的银行账户划拨结算款的过程。书里强调 BPM：出款运营生成出款报告、审批人复核、出款操作执行。制单、审批、操作必须分开，钱从商户结算账户到支付机构出款账户，再到商户银行账户。</p>
+  </div>
+
+  <div class="pay" data-audit-group>
+    <div class="pay-ctl">
+      <div class="pay-step mono" id="payStep">STEP 0 / 4</div>
+      <div class="pay-actions">
+        <button class="btn" id="btnPay">下一步 →</button>
+        <button class="btn ghost" id="btnPayReset">↻ 重置</button>
+      </div>
+    </div>
+
+    <div class="pay-grid">
+      <div class="pay-chain" id="payChain">
+        <div class="pc" data-role="1">
+          <span class="mono">ROLE 01</span>
+          <b>出款运营</b>
+          <em>制单：按结算报告生成出款报告</em>
+        </div>
+        <div class="pc" data-role="2">
+          <span class="mono">ROLE 02</span>
+          <b>审批人</b>
+          <em>复核：金额、账户、税费是否正确</em>
+        </div>
+        <div class="pc" data-role="3">
+          <span class="mono">ROLE 03</span>
+          <b>出款操作</b>
+          <em>执行：通知银行划拨，发通知给商户</em>
+        </div>
+      </div>
+
+      <div class="pay-bank">
+        <span class="k mono">ACCOUNT MOVEMENT / 账户划转</span>
+        <div class="pb-row" data-a="m"><span>商户结算账户</span><b class="mono" id="accM">994.00 万</b></div>
+        <div class="pb-row" data-a="p"><span>支付机构出款账户</span><b class="mono" id="accP">0.00 万</b></div>
+        <div class="pb-row" data-a="b"><span>商户银行账户</span><b class="mono" id="accB">0.00 万</b></div>
+      </div>
+    </div>
+
+    <div class="pay-log" id="payLog">等待发起出款…</div>
+  </div>
+
+  <div class="aside">关键洞察：<b>BPM 不是为了多一步，是为了让每一步都有责任人和留痕</b>。制单、审批、操作分离，能防「一个人既造单又打款」；账户划转的每一步都要有凭证。大部分划拨走企业网银，少数市场仍有手工 / 支票；税费由商户承担时，结算报告与出款通知书上要先扣税费。</div>
+</div></section>
+
+<!-- ═══════════ 07 报告与聚合 ═══════════ -->
+<section id="s07" class="sec"><div class="wrap">
+  <div class="sec-head">
+    <span class="sec-no mono">§ 07</span>
+    <h2>报告：把 3,650 万笔折叠成能看的数</h2>
+    <p class="sec-lead">报告是支付后活动的回声。书里说，日切之后要按年、月、日、小时级别聚合支付请求数据，再存入在线分析平台、数据仓库或其他智能分析平台。聚合的前提是「维度不变、规模缩小」；否则一条查询要扫 3,650 万行。</p>
+  </div>
+
+  <div class="rep" data-audit-group>
+    <div class="rep-ctl">
+      <div class="seg" id="repTabs">
+        <button data-g="day">日</button>
+        <button class="is-on" data-g="month">月</button>
+        <button data-g="year">年</button>
+      </div>
+      <span class="rep-rows mono" id="repRows">12 行</span>
+    </div>
+
+    <div class="rep-grid">
+      <div class="rep-chart" id="repBars"></div>
+      <div class="rep-out">
+        <div class="ro-row"><span>聚合前</span><b>3,650 万笔 / 年</b></div>
+        <div class="ro-row"><span>当前粒度</span><b id="repLevel">月 · 12 行</b></div>
+        <div class="ro-row hi"><span>聚合原则</span><b>维度不变，只缩规模</b></div>
+        <p class="rep-note" id="repNote">按月汇总：12 行，保住商户、地区、支付工具、金额区间等维度。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="aside">关键洞察：<b>支付的经营价值不在「流水有多大」，而在「结构怎么变」</b>。单笔支付金额的统计，能看出不同地区的价格水平与经济差异；支付工具占比，能看出用户习惯、年龄分段与发展水平。先聚合再分析，才能让一条查询不扫全表。</div>
+</div></section>
+
+<!-- ═══════════ 08 收口 ═══════════ -->
+<section id="s08" class="sec alt"><div class="wrap">
+  <div class="sec-head">
+    <span class="sec-no mono">§ 08</span>
+    <h2>收口：BOSS 看全局，MBOSS 看自己</h2>
+    <p class="sec-lead">支付后的应用系统最终落成两套运营系统：BOSS 服务支付机构的业务运营人员，能看到所有签约商户；MBOSS 服务商户，只能看到与自己相关的支付信息。两者都能对账、看结算、看出款，但边界不同。</p>
+  </div>
+
+  <div class="boss" data-audit-group>
+    <div class="boss-card">
+      <span class="mono">BOSS / 支付机构运营</span>
+      <h3>看全局</h3>
+      <ul>
+        <li>用户：支付机构的业务运营人员</li>
+        <li>范围：所有签约商户的支付信息与分析报告</li>
+        <li>处理：对账、差错、结算、出款、报告</li>
+        <li>目标：运营效率、成本、服务质量</li>
+      </ul>
+    </div>
+    <div class="boss-card">
+      <span class="mono">MBOSS / 商户运营</span>
+      <h3>看自己</h3>
+      <ul>
+        <li>用户：商户的业务运营与经营管理人员</li>
+        <li>范围：只与自己业务相关的支付信息</li>
+        <li>处理：对账数据、结算报告、出款通知</li>
+        <li>扩展：改地址 / 银行账户 / 结算周期；广告、招聘、保理、经营分析</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="three-law">
+    <div class="law"><span class="mono">RULE 01</span><p><b>对账是结算的前置条件。</b>对不平，不结算；先差错处理或调账，别把错账算进备付金。</p></div>
+    <div class="law"><span class="mono">RULE 02</span><p><b>对账是两段，不是三方一桌。</b>先商户↔机构，再机构↔银行；哪一段对不上，问题就在哪一段。</p></div>
+    <div class="law"><span class="mono">RULE 03</span><p><b>差错先查后调。</b>单边账先查滞后记录，金额差错双方联查；调账是会计操作，审批 + 留痕 + 可审计。</p></div>
+    <div class="law"><span class="mono">RULE 04</span><p><b>结算选逐笔入账。</b>月底查账户，不做 300 万行一次性汇总；能平衡验证，备付金随时可见。</p></div>
+    <div class="law"><span class="mono">RULE 05</span><p><b>出款过 BPM 三岗。</b>制单、审批、操作分离；账户划转每一步都要有凭证与责任人。</p></div>
+    <div class="law"><span class="mono">RULE 06</span><p><b>报告先聚合。</b>保持维度、缩小规模；日切后按年/月/日/小时汇总，分秒毫秒只服务操作层。</p></div>
+  </div>
+
+  <div class="quiz" id="quiz">
+    <div class="q-item is-open"><div class="q-i mono">Q01</div><div class="q-t">对账结果不平，为什么不能直接结算？</div><div class="q-a">结算依据是「对平的支付记录 + 协议费率」。对不平就说明笔数或金额有差异，必须先做差错处理或调账；否则错账会被算进备付金，出款后再追回更难。</div></div>
+    <div class="q-item"><div class="q-i mono">Q02</div><div class="q-t">单边账和金额差错分别怎么处理？</div><div class="q-a">单边账先向少记录的一方发查询，确认是否掉单或滞后，补记；金额差错要双方联查，定位到具体交易，常见原因是币种未标、汇率不同、未做幂等导致重复扣款。两者都不能靠改数字解决；无法补记时走调账。</div></div>
+    <div class="q-item"><div class="q-i mono">Q03</div><div class="q-t">结算方法 A 和 B 的核心差别是什么？</div><div class="q-a">A 是结算日现用现算，简单但月底压力大、无法用账户关系做平衡验证；B 是每笔完成即计费入账务、更新账户，月底查余额即可，能验证、备付金随时可见、支持 T+0，代价是要建设账务与账户。</div></div>
+    <div class="q-item"><div class="q-i mono">Q04</div><div class="q-t">出款为什么必须经过 BPM 三岗？</div><div class="q-a">制单、审批、操作分离，防止一个人既造单又打款；每一步都有责任人、时间戳和凭证，出问题能追责、能审计。BPM 把「谁发起、谁批准、谁执行」固化成流程。</div></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div>
+    <p class="mono">CHAPTER VISUAL NOTES / 2026-12-08</p>
+    <p>对账、结算、出款、报告；两段比对、三类差错、三条件与五步分片、两种结算方法、BPM 三岗、BOSS 与 MBOSS、报告聚合。原书：陈斌《一本书读懂支付》第 8 章「支付后的应用设计」 · <a href="https://book.douban.com/subject/36422205/" target="_blank" rel="noopener">豆瓣条目</a></p>
+  </div>
+  <div class="foot-r mono">
+    <a href="../ch07/">← 第 7 章</a>
+    <span class="foot-soon">第 9 章 · 待更新</span>
+    <a href="../">章节索引</a>
+  </div>
+</div></footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
