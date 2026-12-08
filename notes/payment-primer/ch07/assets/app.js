@@ -599,8 +599,8 @@
     ok('自测题：4 道', $$('#quiz .q-item').length === 4);
 
     const fr = $('footer .foot-r');
-    ok('页脚左右导航：第6章 / 第8章待更新 / 章节索引',
-      !!fr && fr.querySelector('a[href="../ch06/"]') && !!fr.querySelector('.foot-soon') &&
+    ok('页脚左右导航：第6章 / 第8章 / 章节索引',
+      !!fr && fr.querySelector('a[href="../ch06/"]') && !!fr.querySelector('a[href="../ch08/"]') &&
       !!fr.querySelector('a[href="../"]'));
 
     ok('无横向溢出', document.documentElement.scrollWidth <= innerWidth + 1,
