@@ -92,6 +92,39 @@ window.KQ = {
   ],
   "questions": [
     {
+      "id": "sneeze-eyes-closed",
+      "date": "2026-12-11",
+      "kid": "taozi",
+      "age": 4,
+      "question": "打喷嚏的时候为什么一定要闭上眼睛？",
+      "subject": "daily",
+      "secondary": "life",
+      "depth": 2,
+      "figure": "assets/figures/sneeze-eyes-closed.svg",
+      "figureEn": "assets/figures/en/sneeze-eyes-closed.svg",
+      "figureAlt": "三段图解：① 灰尘、花粉钻进鼻子，挠出小痒痒；② 信号传到大脑，大脑按下喷嚏开关；③ 同一条命令分两路：鼻子和胸口用力喷气，眼睛旁边的小肌肉一缩、眼睛闭上。底部说明：不闭眼眼球不会掉出来，闭眼只是身体的自动反射",
+      "oneLine": "打喷嚏闭眼不是规矩，是反射：鼻子里的痒 → 大脑的喷嚏开关 → 喷气和闭眼由同一条线路一起触发，眼睛旁的小肌肉自动一缩。不是怕眼球飞出来——睁着眼打喷嚏也不会伤眼睛。",
+      "points": [
+        "喷嚏是身体的一条「反射」：鼻腔黏膜被灰尘、花粉、辣椒粉之类的小东西一挠，三叉神经把信号送到脑干里的「喷嚏中枢」，大脑随即命令膈肌和胸腹部肌肉猛地一收缩，把气从鼻子和嘴巴高速推出去。就在同一套程序里，管闭眼的面部肌肉（眼轮匝肌）也收到了「收缩」的信号——所以眼睛是跟着喷嚏一起被关上的，不是眼睛自己决定要闭。",
+        "「打喷嚏不闭眼，眼球会飞出来」是流传很广的假说法。喷嚏的气流虽然快，但向外的压力并不足以把眼球顶出来；眼球被眼外肌、视神经和眼眶里的脂肪、骨头牢牢固定着。确实有人能睁着眼打喷嚏，眼睛不会受伤，最多觉得有点别扭、费劲。所以闭眼不是「必须」，而是身体自动做的。",
+        "那为什么会有这个自动动作？一种合理的解释是保护：喷嚏是鼻子在往外赶刺激物，闭眼加上面部肌肉收紧，像顺手把脸上的「门窗」都关一下，免得飞沫和灰尘落到眼睛上。科学家对这条反射最初的确切用途还没有定论，但可以肯定的是：它是无害的自动程序，不需要刻意去练「睁眼打喷嚏」。"
+      ],
+      "followUp": "那能不能故意练成「睁着眼打喷嚏」呢？",
+      "source": "2026-12-11 桃子",
+      "en": {
+        "question": "Why do we have to close our eyes when we sneeze?",
+        "oneLine": "Closing your eyes during a sneeze is not a rule — it is a reflex. A tickle in the nose sends a signal to the brain's sneeze switch, and one command fires both the blast of air and the squeeze of the tiny muscles around the eyes. It is not that the eyeballs would pop out — you can sneeze with your eyes open and they are fine.",
+        "points": [
+          "A sneeze is a reflex: when dust, pollen or pepper irritates the lining of the nose, the trigeminal nerve sends a signal to the 'sneeze centre' in the brainstem. The brain then tells the diaphragm and the muscles of the chest and abdomen to contract sharply, pushing air out through the nose and mouth at high speed. In the very same programme, the facial muscle that closes the eyelids (the orbicularis oculi) also gets a 'contract' signal — so the eyes are shut together with the sneeze, not by any decision of their own.",
+          "'If you sneeze with your eyes open, your eyeballs will pop out' is a widely repeated myth. The air from a sneeze is fast, but the outward pressure is nowhere near enough to push an eyeball out; the eye is firmly held by the extraocular muscles, the optic nerve, and the fat and bone of the eye socket. Some people really can sneeze with their eyes open, and nothing happens to their eyes — at most it feels awkward or strained. So closing the eyes is not 'required'; it is something the body does automatically.",
+          "Then why does the body do it? One reasonable explanation is protection: a sneeze is the nose driving irritants out, and closing the eyes plus tightening the facial muscles is like shutting the 'doors and windows' of the face for a moment, so droplets and dust do not land on the eyes. Scientists have not settled the exact original purpose of this reflex, but one thing is clear: it is a harmless automatic programme, and there is no need to train yourself to sneeze with your eyes open."
+        ],
+        "followUp": "Could you train yourself to sneeze with your eyes open?",
+        "figureAlt": "Three panels: (1) dust and pollen enter the nose and create a tickle; (2) the signal reaches the brain, which presses the sneeze switch; (3) one command goes two ways — the nose and chest blow out air hard, while the tiny muscles beside the eyes squeeze them shut. Bottom note: keeping the eyes open does not make the eyeballs pop out; closing them is just an automatic reflex."
+      },
+      "time": "07:29:53"
+    },
+    {
       "id": "seedless-grape-propagation",
       "date": "2026-12-06",
       "kid": "yumi",

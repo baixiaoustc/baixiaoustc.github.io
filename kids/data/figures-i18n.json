@@ -690,5 +690,26 @@
    "另一边的人也不会掉下去": "No one falls off the other side",
    "时间上的尽头：约 50 亿年后，太阳变成红巨星，可能吞掉地球。": "Time's end: in ~5 billion years the Sun becomes a red giant."
   }
+ },
+ "sneeze-eyes-closed.svg": {
+  "aria": "Three panels: a tickle in the nose sends a signal to the brain; the brain presses the sneeze switch; one command blows air out of nose and mouth and squeezes the tiny muscles beside the eyes shut. Closing the eyes is an automatic reflex — the eyeballs are not about to pop out.",
+  "text": {
+   "打喷嚏，眼睛为什么自己闭上？": "Why do your eyes close when you sneeze?",
+   "不是眼睛怕掉出来，是同一个开关把两件事一起叫上了": "Not because the eyes might pop out — one switch calls both jobs at once",
+   "大脑里的开关": "The switch in the brain",
+   "喷嚏": "Sneeze",
+   "痒": "tickle",
+   "喷气": "Blow",
+   "闭眼": "Close",
+   "阿嚏！": "Achoo!",
+   "① 小痒痒钻进鼻子": "① A tickle in the nose",
+   "灰尘、花粉、辣椒粉": "dust, pollen, pepper",
+   "② 大脑一按喷嚏开关": "② Brain's sneeze switch",
+   "喷气和闭眼同时派活": "blow + shut eyes together",
+   "③ 鼻子嘴巴：喷！": "③ Nose & mouth: blow!",
+   "眼睛边的小肌肉：一闭": "eye muscles: shut!",
+   "不是「不闭眼，眼球就会飞出来」——那是吓唬人的": "Myth: keeping eyes open would pop them out — not true",
+   "闭眼是身体的自动反射：喷嚏开关一按，眼睛顺手一关": "Closing is an automatic reflex: the sneeze switch also shuts the eyes"
+  }
  }
 }
