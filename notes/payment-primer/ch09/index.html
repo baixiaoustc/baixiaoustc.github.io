@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>主流程很贵，别让它等：支付的技术实现｜一本书读懂支付 · 第 9 章</title>
+<meta name="description" content="《一本书读懂支付》第 9 章可视化笔记：同步与异步、同步调用异步处理、异步批量入账、缓存的五个层次、缓存不是持久化存储、邮局日终日缓存、六类日志与六种价值、日志架构红线、非技术设计与商品券案例、99.9%^N 可靠性连乘、微服务拆分三维度、日切与批处理平台。">
+<meta name="theme-color" content="#0E2233">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230E2233'/%3E%3Cpath d='M16 6 L26 16 L16 26 L6 16 Z' fill='none' stroke='%23C8A45C' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23C8A45C'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<div class="scrollbar"><i id="progress"></i></div>
+
+<header class="topbar"><div class="wrap topbar-in">
+  <div class="brand"><span class="mark">◆</span><span class="brand-t">STUDY NOTES</span><span class="brand-s">CH.09 / 支付的技术实现</span></div>
+  <nav class="topnav">
+    <a href="#s01">01 调用</a><a href="#s02">02 批量</a><a href="#s03">03 缓存</a><a href="#s04">04 红线</a><a href="#s05">05 日志</a><a href="#s06">06 架构</a><a href="#s07">07 需求</a><a href="#s08">08 至简</a><a href="#s09">09 日切</a>
+  </nav>
+</div></header>
+
+<!-- ═══════════ HERO ═══════════ -->
+<section class="hero"><div class="wrap hero-in">
+  <div class="hero-meta mono"><span>BOOK</span><span>一本书读懂支付</span><span>陈斌 · 第 9 章</span><span>2026-12-13</span></div>
+  <h1 class="hero-title">主流程很贵，<br>别让它等</h1>
+  <p class="hero-sub">同步还是异步、缓存放在哪、日志怎么活、需求到底要什么、服务该不该拆、日切怎么排——六个技术问题，一条底线：任何附属设施都可以降级，支付主流程不能被拖垮。</p>
+
+  <div class="hero-rail seven" data-audit-group>
+    <a class="hr hi" href="#s01" data-i="0"><b class="mono">CALL 01</b><i>调用</i><em>同步 / 异步</em></a>
+    <a class="hr" href="#s02" data-i="1"><b class="mono">BATCH 02</b><i>批量</i><em>攒够再写库</em></a>
+    <a class="hr" href="#s03" data-i="2"><b class="mono">CACHE 03</b><i>缓存</i><em>五层 / 两条红线</em></a>
+    <a class="hr" href="#s05" data-i="3"><b class="mono">LOG 04</b><i>日志</i><em>六类 / 六用</em></a>
+    <a class="hr" href="#s07" data-i="4"><b class="mono">NEED 05</b><i>需求</i><em>翻译真正要什么</em></a>
+    <a class="hr" href="#s08" data-i="5"><b class="mono">SIMPLE 06</b><i>至简</i><em>99.9%^N</em></a>
+    <a class="hr" href="#s09" data-i="6"><b class="mono">CUT 07</b><i>日切</i><em>凌晨的排班</em></a>
+  </div>
+  <div class="hero-rail-cap mono">七个技术现场，一条底线：附属设施坏了，支付还要能走 · 点任意一站 →</div>
+
+  <div class="hero-stats">
+    <div class="stat"><b>4<small>条</small></b><span>每笔交易至少拆成的账户记录</span></div>
+    <div class="stat"><b>5<small>层</small></b><span>缓存：DNS / CDN / Web / App / DB</span></div>
+    <div class="stat"><b>6<small>类</small></b><span>日志：网络 / 安全 / 应用 / 系统 / 数据库 / 操作</span></div>
+    <div class="stat"><b>99.9<small>%</small></b><span>单个服务的可靠性，串联会连乘</span></div>
+  </div>
+
+  <div class="stamp"><div class="stamp-in mono">MAIN<br>FLOW<br>FIRST<br>6 RULES</div></div>
+</div></section>
+
+<!-- ═══════════ 01 同步与异步 ═══════════ -->
+<section id="s01" class="sec"><div class="wrap">
+  <div class="sec-head">
+    <span class="sec-no mono">§ 01</span>
+    <h2>同步调用，异步处理：先让入口腾空</h2>
+    <p class="sec-lead">研发人员不爱用异步，理由通常两个：以为它会变慢；不熟悉、不想协调消息队列。但同步调用同步处理会让每个请求占住一个线程，入口被拖住；同步调用异步处理把请求交给消息队列，接收线程先释放，后面的解析、验签、幂等、记录由消费者完成，瓶颈可以单独扩容。</p>
+  </div>
+
+  <div class="lab flow-lab" data-audit-group>
+    <div class="flow-ctl">
+      <span class="lab-k mono">CALL MODE / 12 笔突发请求</span>
+      <div class="flow-tabs" id="flowTabs">
+        <button data-m="sync" class="is-on"><b>同步调用 · 同步处理</b><span>接住就开始算，算完才放手</span></button>
+        <button data-m="async"><b>同步调用 · 异步处理</b><span>接住就入队，消费者慢慢算</span></button>
+      </div>
+      <div class="flow-actions">
+        <button class="btn" id="flowRun">放 12 笔请求</button>
+        <button class="btn ghost" id="flowReset">重置</button>
+      </div>
+      <div class="flow-note" id="flowNote">同步模式：4 个受理窗口，每笔从头处理到尾，耗时 120ms；入口在 480ms 后才清空。</div>
+    </div>
+
+    <div class="flow-read">
+      <div class="flow-stats">
+        <div class="fs"><span>入口清空</span><b id="flowClear">—</b></div>
+        <div class="fs"><span>调用方等待</span><b id="flowWait">—</b></div>
+        <div class="fs"><span>内部积压峰值</span><b id="flowQueue">—</b></div>
+        <div class="fs hot"><span>完成总时长</span><b id="flowTotal">—</b></div>
+      </div>
+      <div class="flow-track" id="flowTrack"></div>
+      <div class="flow-legend mono">
+        <span><i class="l1"></i>等待</span>
+        <span><i class="l2"></i>受理 / 入队</span>
+        <span><i class="l3"></i>处理中</span>
+        <span><i class="l4"></i>完成</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="aside">关键洞察：<b>异步不是让单笔处理变快，而是让入口先腾空</b>。总完成时间仍取决于消费者；但峰值被消息队列吸收，消费者可以按瓶颈单独加资源，不必给所有节点一起加机器。</div>
+</div></section>
+
+<!-- ═══════════ 02 异步批量入账 ═══════════ -->
+<section id="s02" class="sec alt"><div class="wrap">
+  <div class="sec-head">
+    <span class="sec-no mono">§ 02</span>
+    <h2>异步批量入账：攒够一车，再写库</h2>
+    <p class="sec-lead">每笔交易至少拆成 4 个账户记录，考虑支付通道等维度还要更多。逐笔更新账户，数据库会被高频小写拖垮。做法是：分账计费完成后，把账务记录发到消息队列；消费者收到足够多、或等够一个时间窗，再一次插入多条；数据库忙时先不写，MQ 持久化兜住数据。</p>
+  </div>
+
+  <div class="lab batch-lab" data-audit-group>
+    <div class="batch-ctl">
+      <div>
+        <span class="k mono">日交易量</span>
+        <div class="batch-vol" id="batchVol">
+          <button data-v="10000" class="is-on">1 万笔</button>
+          <button data-v="100000">10 万笔</button>
+          <button data-v="1000000">100 万笔</button>
+        </div>
+      </div>
+      <div class="batch-size-wrap">
+        <span class="k mono">每批写多少条</span>
+        <div class="batch-size-top"><b id="batchSizeT">500 条</b><span class="mono">/ 批</span></div>
+        <input type="range" id="batchSize" min="0" max="4" step="1" value="3">
+        <div class="ctl-scale mono"><i>1</i><i>50</i><i>100</i><i>500</i><i>1000</i></div>
+      </div>
+      <div class="batch-actions">
+        <button class="btn ghost" id="batchFail">模拟数据库故障 30 秒</button>
+      </div>
+      <div class="batch-banner" id="batchBanner">常态：消费者按数据库忙闲决定何时写；批与批之间留出喘息。</div>
+    </div>
+
+    <div class="batch-read">
+      <div class="batch-stats">
+        <div class="bs"><span>账务记录（每笔 4 条）</span><b id="batchRecords">—</b></div>
+        <div class="bs hot"><span>数据库写调用</span><b id="batchCalls">—</b></div>
+        <div class="bs"><span>每分钟写库频率（2 小时窗口）</span><b id="batchRate">—</b></div>
+        <div class="bs"><span>比逐笔减少</span><b id="batchCut">—</b></div>
+      </div>
+      <div class="batch-bars">
+        <div class="bbar-row"><span>逐笔写入</span><div class="bbar"><i id="batchBar1" style="width:100%"></i></div><b id="batchBar1T">—</b></div>
+        <div class="bbar-row"><span>批量写入</span><div class="bbar"><i class="gold" id="batchBar2"></i></div><b id="batchBar2T">—</b></div>
+        <div class="bbar-scale mono">对数刻度 · 只示量级</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="aside">两个关键词：<b>攒</b>（一次插入多条，减少调用次数）和<b>等</b>（数据库不忙再写，增加失败容忍度）。批量不是把压力推迟，而是把尖峰摊平。</div>
+</div></section>
+
+<!-- ═══════════ 03 缓存五层 ═══════════ -->
+<section id="s03" class="sec"><div class="wrap">
+  <div class="sec-head">
+    <span class="sec-no mono">§ 03</span>
+    <h2>缓存五层：从浏览器到数据库，挡在哪一层</h2>
+    <p class="sec-lead">缓存是高速数据存储层，存的是数据子集，通常短暂；目的是让再次请求更快，并减少对主存储的非必要访问。从宏观看，缓存分五层：域名层 DNS、内容层 CDN、网络层 Web、应用层 App、数据库 DB。支付核心最常用的是 App 层，例如 Redis：费率、黑白名单、日终报告。</p>
+  </div>
+
+  <div class="lab cache-lab" data-audit-group>
+    <div class="cache-stack" id="cacheStack">
+      <button class="clayer is-on" data-k="dns"><span class="cl-n mono">L1</span><div><b>域名层 · DNS</b><em>DNS 服务器 / ISP / OS / 浏览器</em></div><span class="cl-tag">4 级</span></button>
+      <button class="clayer" data-k="cdn"><span class="cl-n mono">L2</span><div><b>内容层 · CDN</b><em>靠近用户的网络边缘</em></div><span class="cl-tag">内容</span></button>
+      <button class="clayer" data-k="web"><span class="cl-n mono">L3</span><div><b>网络层 · Web</b><em>Web 服务器上的热数据</em></div><span class="cl-tag">页面</span></button>
+      <button class="clayer" data-k="app"><span class="cl-n mono">L4</span><div><b>应用层 · App</b><em>Redis 等缓存服务</em></div><span class="cl-tag">核心常用</span></button>
+      <button class="clayer" data-k="db"><span class="cl-n mono">L5</span><div><b>数据库 · DB</b><em>数据库自带的缓存区</em></div><span class="cl-tag">仍要访问 DB</span></button>
+    </div>
+
+    <div class="cache-detail">
+      <div class="cache-detail-top">
+        <h3 id="cacheName">域名层 · DNS</h3>
+        <span class="cache-badge" id="cacheBadge">间接影响核心</span>
+      </div>
+      <p id="cacheWhat">让域名解析最快拿到正确结果；但 ISP、操作系统、浏览器各有各的缓存有效期，改 DNS 不一定立刻影响到 POS 或商户收单设备。</p>
+      <div class="cache-grid">
+        <div><span class="k mono">缓存什么</span><p id="cacheData">域名 → IP 的解析结果</p></div>
+        <div><span class="k mono">谁在用</span><p id="cacheWho">DNS 服务器、ISP、本地 OS、本地浏览器</p></div>
+        <div><span class="k mono">失效会怎样</span><p id="cacheFail">解析慢或指向旧地址；变更要预留 TTL 余量</p></div>
+        <div><span class="k mono">支付核心</span><p id="cacheCore">间接影响；不能靠改 DNS 做紧急切流</p></div>
+      </div>
+      <p class="lab-note" id="cacheNote">L1–L3 对支付请求处理帮助有限；真正接住支付核心读峰的是 L4（App / Redis）和 L5（DB 自带缓存，但 L5 仍要先访问数据库）。</p>
+    </div>
+  </div>
+
+  <div class="aside">DNS 缓存是最“不可控”的一层：ISP 层的有效期你管不了，浏览器和操作系统还在背后设了不同的 TTL。支付系统出问题，改 DNS 无法马上影响到所有 POS。</div>
+</div></section>
+
+<!-- ═══════════ 04 缓存红线 ═══════════ -->
+<section id="s04" class="sec alt"><div class="wrap">
+  <div class="sec-head">
+    <span class="sec-no mono">§ 04</span>
+    <h2>两条红线：缓存不是仓库，日终不砸数据库</h2>
+    <p class="sec-lead">缓存不是持久化存储，只是持久数据集的子集副本。把支付请求只存在 Redis，Redis 一坏，请求就丢了，无法恢复；正确做法是收到请求先发消息队列，Redis 只放副本。另一个正解是邮局日终：上万个分局 17:00 同时查当天流水，让它们读 Redis 映射表，而不是同时砸数据库。</p>
+  </div>
+
+  <div class="red-grid" data-audit-group>
+    <div class="redis-lab">
+      <div class="lab-head"><span class="lab-k mono">RED LINE 01 / CACHE ≠ STORAGE</span><span class="mono" style="font-size:9px;color:var(--dimmer)">Redis 故障开关</span></div>
+      <div class="redis-paths">
+        <div class="rp is-on" id="rpBad">
+          <div class="rp-k mono">架构 A · 请求只存 Redis</div>
+          <div class="rp-flow"><span class="rn">商户请求</span><span class="ra">→</span><span class="rn">受理</span><span class="ra">→</span><span class="rn gold" id="rnRedisBad">Redis（唯一副本）</span><span class="ra">→</span><span class="rn">解析 / 验签 / 幂等</span><span class="ra">→</span><span class="rn">提交指令</span></div>
+        </div>
+        <div class="rp" id="rpGood">
+          <div class="rp-k mono">架构 B · 先持久化，再放副本</div>
+          <div class="rp-flow"><span class="rn">商户请求</span><span class="ra">→</span><span class="rn">受理</span><span class="ra">→</span><span class="rn good" id="rnMQGood">MQ（持久化）</span><span class="ra">→</span><span class="rn">消费者</span><span class="ra">→</span><span class="rn">提交指令</span></div>
+          <div class="rp-flow" style="margin-top:6px"><span class="rn" style="border-style:dashed">Redis 副本</span><span class="mono" style="font-size:9px;color:var(--dimmer)">只加速后续读取，不是唯一来源</span></div>
+        </div>
+      </div>
+      <div class="redis-ctl">
+        <div class="seg" id="redisMode"><button data-m="bad" class="is-on">只存 Redis</button><button data-m="good">MQ + 副本</button></div>
+        <button class="btn danger" id="redisKill">拔掉 Redis</button>
+        <button class="btn ghost" id="redisReset">恢复</button>
+      </div>
+      <div class="redis-verdict" id="redisVerdict">默认：请求只在 Redis 里有一份。点「拔掉 Redis」看后果。</div>
+    </div>
+
+    <div class="po-lab">
+      <div class="po-top">
+        <div class="po-clock"><b>17:00</b><span>上万个邮政分局 · 同时日终</span></div>
+        <span class="po-k mono">RED LINE 02 / DAY-END READS</span>
+      </div>
+      <div class="seg" id="poMode"><button data-p="off" class="is-on">不用缓存</button><button data-p="on">Redis 映射表</button></div>
+      <div class="po-bars">
+        <div class="pobar-row"><span>数据库读</span><div class="pobar"><i id="poDbBar"></i></div><b id="poDbT">—</b></div>
+        <div class="pobar-row"><span>Redis 读</span><div class="pobar"><i class="gold" id="poRedisBar"></i></div><b id="poRedisT">—</b></div>
+      </div>
+      <p class="po-note" id="poNote">不用缓存：每个分局、每台 POS 都去数据库读当天流水，17:00 的读峰会冲击所有商户的正常支付。</p>
+    </div>
+  </div>
+
+  <div class="aside">Redis 表只存 5 个字段：POS ID、支付请求 ID、金额、金融机构、指令结果；它是数据库某几张表的映射子集，日初清零，逐笔与数据库同步。缓存挂了只影响速度，不丢数据——前提是你没把它当唯一仓库。</div>
+</div></section>
+
+<!-- ═══════════ 05 日志六类六用 ═══════════ -->
+<section id="s05" class="sec"><div class="wrap">
+  <div class="sec-head">
+    <span class="sec-no mono">§ 05</span>
+    <h2>日志六类六用：出了事，翻哪一本</h2>
+    <p class="sec-lead">日志是支付前、中、后众多应用运行的副产品。按信息维度分六类：网络、安全、应用、系统、数据库、操作。应用日志最核心。六类日志对应六种价值：应用监控、攻击预警、运营审计、流量控制、调查问题、优化产品。关键不是“记下来”，而是出了什么事，知道该翻哪一本、看哪几个字段。</p>
+  </div>
+
+  <div class="lab log-lab" data-audit-group>
+    <div class="log-kinds" id="logKinds">
+      <div class="lkind is-on" data-k="app"><b>应用日志</b><span>APP / API / MQ</span></div>
+      <div class="lkind" data-k="net"><b>网络日志</b><span>IP / URL / 设备</span></div>
+      <div class="lkind" data-k="sec"><b>安全日志</b><span>WAF / VPN / 防火墙</span></div>
+      <div class="lkind" data-k="sys"><b>系统日志</b><span>CPU / 磁盘 / 网络</span></div>
+      <div class="lkind" data-k="db"><b>数据库日志</b><span>增删改查 / 资源</span></div>
+      <div class="lkind" data-k="ops"><b>操作日志</b><span>登录 / 授权 / 变更</span></div>
+    </div>
+
+    <div class="log-main">
+      <div class="log-qs" id="logQs">
+        <button class="lq is-on" data-q="monitor">交易量比上周同日掉了 8%</button>
+        <button class="lq" data-q="attack">谁在试探我们的接口</button>
+        <button class="lq" data-q="audit">谁改了运营数据</button>
+        <button class="lq" data-q="flow">要不要限流 / 熔断</button>
+        <button class="lq" data-q="trace">这笔支付卡在哪</button>
+        <button class="lq" data-q="product">用户在哪一步流失</button>
+        <button class="lq" data-q="db">数据库为什么慢</button>
+      </div>
+      <div class="log-answer">
+        <div class="log-answer-top"><span class="mono" id="logK">VALUE 01 / MONITOR</span><h3 id="logName">应用监控</h3></div>
+        <p class="lab-note" id="logDesc" style="margin:0">按分钟聚合累积支付金额、累积交易额、累积出错次数，与上周同一天的同一分钟比较；偏离 5%–10% 就启动系统应急。</p>
+        <div class="log-fields" id="logFields"></div>
+        <div class="log-sample mono" id="logSample">minute=12:05 amount=1,932,000 txn=8,410 err=3</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="aside">一条好日志把调用与返回放在同一条：<b>12 ms · Success · 50 rows</b>。再用 90 百分位的查询性能做对比，才知道这次是快还是慢——只看单条日志，看不出“异常”。</div>
+</div></section>
+
+<!-- ═══════════ 06 日志架构红线 ═══════════ -->
+<section id="s06" class="sec alt"><div class="wrap">
+  <div class="sec-head">
+    <span class="sec-no mono">§ 06</span>
+    <h2>日志架构红线：黑匣子不能接在主电路上</h2>
+    <p class="sec-lead">书里的真实事故：日志写 MySQL，服务器磁盘阵列故障，写日志失败，日志应用停止工作；银行返回的支付结果无法转发电商平台，所有商户通知中断。日志是辅助服务，优先级远低于支付；它坏了，绝不能影响核心。另一个问题是过度设计：低查询价值的日志，不必上主备双机、DR 异地和昂贵存储。</p>
+  </div>
+
+  <div class="lab arch-lab" data-audit-group>
+    <div class="arch-flow">
+      <div class="arch-main">
+        <div class="an">银行返回支付结果</div><span class="ra">→</span>
+        <div class="an">支付机构</div><span class="ra">→</span>
+        <div class="an" id="archFwd">转发电商平台</div>
+        <span class="mono" style="font-size:9px;color:var(--dimmer)">（用户能否收到结果，就看这一步）</span>
+      </div>
+      <div class="arch-branch">
+        <span class="mono">同时写日志</span><span class="ra">→</span>
+        <div class="an" id="archLog">日志应用</div><span class="ra">→</span>
+        <div class="an" id="archDb">MySQL / 磁盘阵列</div>
+      </div>
+    </div>
+
+    <div class="arch-ctl">
+      <div class="seg" id="archMode"><button data-m="bad" class="is-on">写失败就停止工作</button><button data-m="good">超时放弃写，继续转发</button></div>
+      <button class="btn danger" id="archKill">磁盘阵列故障</button>
+      <button class="btn ghost" id="archReset">恢复</button>
+    </div>
+
+    <div class="arch-stats">
+      <div class="as"><span>通知送达</span><b id="archDeliver">—</b></div>
+      <div class="as"><span>日志应用</span><b id="archState">—</b></div>
+      <div class="as"><span>支付主流程</span><b id="archCore">—</b></div>
+    </div>
+    <div class="arch-verdict" id="archVerdict">默认：日志写失败时，日志应用停止工作——但它同时负责转发支付结果，于是通知也停了。</div>
+  </div>
+
+  <div class="aside">两条红线：<b>① 辅助服务故障不能影响核心</b>，非核心调用超时未响应就果断放弃；<b>② 不要过度设计</b>，日志写入后查询概率很低，用数据库做主备/DR 并不匹配它的业务价值。</div>
+</div></section>
+
+<!-- ═══════════ 07 需求本质 ═══════════ -->
+<section id="s07" class="sec"><div class="wrap">
+  <div class="sec-head">
+    <span class="sec-no mono">§ 07</span>
+    <h2>需求的本质：50 万张券要的不是 2 秒</h2>
+    <p class="sec-lead">2022 年 4 月，日本某地区促销活动要生成 50 万张二维码卡券。产品经理说“最好 2–3 秒生成完”，研发面有难色。真实场景是：组织者点了生成按钮，页面没反应，不知道系统在跑还是已经挂了。需求本质不是速度，是“知道它还在跑”。</p>
+  </div>
+
+  <div class="lab req-lab" data-audit-group>
+    <div class="req-trans">
+      <div class="req-card">
+        <span class="k mono">需求原话 / 产品经理</span>
+        <p>“50 万张二维码卡券，最好 2–3 秒生成完。”</p>
+        <em>表面：速度不够快</em>
+      </div>
+      <div class="req-arrow mono">翻译<br>↓</div>
+      <div class="req-card is-true">
+        <span class="k mono">真实需求 / 组织者</span>
+        <p>“点了生成没反应，我不知道它是在跑，还是已经宕机了。”</p>
+        <em>本质：确定性 · 进度感</em>
+      </div>
+    </div>
+
+    <div class="req-options" id="reqOptions">
+      <button data-r="literal" class="is-on"><b>按字面做</b>预生成 / 分布式 / 缓存，把 2–3 秒当目标</button>
+      <button data-r="coffee"><b>热咖啡</b>“喝杯咖啡再回来”，告诉你在跑</button>
+      <button data-r="bar"><b>进度条</b>显示已完成百分比</button>
+      <button data-r="spin"><b>转圈</b>只表明正在生成中</button>
+    </div>
+
+    <div class="req-mock" id="reqMock"></div>
+
+    <div class="req-stats">
+      <div class="rs hot"><span>组织者焦虑</span><b id="reqFear">—</b></div>
+      <div class="rs"><span>技术成本</span><b id="reqCost">—</b></div>
+      <div class="rs"><span>实际生成时长</span><b id="reqTime">—</b></div>
+    </div>
+  </div>
+
+  <div class="aside">非技术设计：先把技术实现放一边，从需求根本出发。太空笔的故事也一样——需求是“零重力下能写字”，另一个可行方案是铅笔。</div>
+</div></section>
+
+<!-- ═══════════ 08 大道至简 ═══════════ -->
+<section id="s08" class="sec alt"><div class="wrap">
+  <div class="sec-head">
+    <span class="sec-no mono">§ 08</span>
+    <h2>大道至简：每多一个串联服务，可靠性乘一次 99.9%</h2>
+    <p class="sec-lead">假设每个服务的可靠性都是 99.9%，串联 N 个就是 99.9%^N：1 个 99.90%，2 个 99.80%，3 个 99.70%，4 个 99.60%。原则：提高内聚、减少耦合（外部调用尽量异步）；能不引入新服务就不引入；能复用就不要另起炉灶。微服务不是越细越好，按业务扩展速度、信息安全属性、团队规模三条判断。</p>
+  </div>
+
+  <div class="lab rel-lab" data-audit-group>
+    <div class="rel-left">
+      <div class="rel-ctl"><span class="k mono">串联服务数</span><b id="relNLabel">4 个</b><input type="range" id="relN" min="1" max="6" step="1" value="4" style="max-width:260px"></div>
+      <div class="rel-blocks" id="relBlocks"></div>
+      <p class="rel-note" id="relNote">4 个服务串联：99.9% × 99.9% × 99.9% × 99.9% = 99.60%。按 30 天算，每月约 172.8 分钟不可用。</p>
+    </div>
+    <div class="rel-right">
+      <div class="rel-big"><span class="k mono">整体可靠性</span><b id="relValue">99.60%</b><span>每多一个服务，就多一次连乘</span></div>
+      <div class="rel-mini"><span class="k mono">每月停机（30 天）</span><b id="relDown">172.8 分钟</b><span>99.9% 单服务 = 43.2 分钟</span></div>
+    </div>
+  </div>
+
+  <div class="micro-lab" data-audit-group>
+    <div class="micro-q">
+      <span class="k mono">MICROSERVICE CHECK / 该不该拆</span>
+      <label><input type="checkbox" data-k="speed"> 不同功能的扩展速度差异很大（例如商品搜索 vs 登录）</label>
+      <label><input type="checkbox" data-k="sec"> 部分功能涉及敏感 PCI 数据，需要单独安全区</label>
+      <label><input type="checkbox" data-k="team"> 现有团队规模已经扛不住这些服务</label>
+    </div>
+    <div class="micro-verdict" id="microVerdict"><span class="k mono">判断</span><b>不拆</b><p>三个维度都不成立：别为了“微”而拆。</p></div>
+  </div>
+
+  <div class="aside">熵增：做加法容易，做减法难。代理商本质上也是商户，可以抽象成商户在原有系统上加逻辑，不必另起一套系统、再引一种数据库引擎。</div>
+</div></section>
+
+<!-- ═══════════ 09 日切与批处理 ═══════════ -->
+<section id="s09" class="sec"><div class="wrap">
+  <div class="sec-head">
+    <span class="sec-no mono">§ 09</span>
+    <h2>日切与批处理：凌晨的交接班，不是定时炸弹</h2>
+    <p class="sec-lead">日切是每日交易结束后内部批量处理的时间，例如凌晨 1:00。各金融机构日终时间不同（24:00 / 01:00），支付机构要选比所有机构都晚的时间，才能拿到 T 日对账文件，并把临界点的请求算进 T 日。日切后要生成机构维度支付记录、发商户、取机构文件、对账、更新账户、生成结算报告——大多是批处理。</p>
+  </div>
+
+  <div class="lab cut-lab" data-audit-group>
+    <div class="cut-clock">
+      <div class="cut-axis">
+        <span style="left:0%">00</span><span style="left:12.5%">03</span><span style="left:25%">06</span><span style="left:37.5%">09</span><span style="left:50%">12</span><span style="left:62.5%">15</span><span style="left:75%">18</span><span style="left:87.5%">21</span><span style="left:100%">24</span>
+      </div>
+      <div class="cut-block dim tight" style="left:0%;width:4.17%;top:12px">24:00</div>
+      <div class="cut-block gold tight" style="left:4.17%;width:3.5%;top:12px">01:00</div>
+      <div class="cut-block" style="left:8.33%;width:29.17%;top:44px">02:00–09:00</div>
+      <div class="cut-block red" style="left:41.67%;width:50%;top:76px">支付高峰 10:00–22:00</div>
+      <div class="cut-marker" id="cutMarker" style="left:12.5%"></div>
+      <div class="cut-marker-tag" id="cutTag" style="left:12.5%">03:00</div>
+    </div>
+    <div class="cut-legend mono"><span>24:00 银行日终</span><span>01:00 日切</span><span>02:00–09:00 批处理</span><span>10:00–22:00 支付高峰</span></div>
+
+    <div class="cut-ctl"><span class="k mono">批处理启动时刻</span><b id="cutTime">03:00</b><input type="range" id="cutRange" min="0" max="24" step="1" value="3" style="max-width:420px"></div>
+    <div class="cut-verdict is-good" id="cutVerdict">安全窗口：批处理错峰排班，资源可控，支付主流程不受影响。</div>
+
+    <div class="cut-toggle">
+      <div class="seg" id="cutPlatform"><button data-p="off" class="is-on">定时任务散落各系统</button><button data-p="on">批处理平台统一管控</button></div>
+    </div>
+    <div class="cut-rules" id="cutRules" style="display:none">
+      <div class="k mono">统一管控的 6 条执行规则</div>
+      <ul>
+        <li><b>资源水位</b>：到阈值就禁止批处理启动</li>
+        <li><b>资源上限</b>：每个任务单独设上限</li>
+        <li><b>允许时长</b>：每个任务单独设时限</li>
+        <li><b>依赖检查</b>：服务、数据、前序任务到位才启动</li>
+        <li><b>异常处置</b>：失败后怎么停、怎么重试、通知谁</li>
+        <li><b>统一纳入</b>：业务批处理和技术批处理都要管</li>
+      </ul>
+    </div>
+    <p class="lab-note" id="cutNote">定时任务散落在各子系统，像一颗颗定时炸弹：资源按峰值预留，闲时浪费；一旦撞上支付高峰，响应变慢，超过机构等待时间就会掉单或失败。</p>
+  </div>
+
+  <div class="aside">批处理几乎都在日切后开始，集中在 <b>02:00–09:00</b>；不适合人工控制，要靠平台自动控制、统一视图、错峰安排。批处理结果往往是商户对接 SAP / ERP 或内部对账的数据来源，和每笔支付一样重要。</div>
+</div></section>
+
+<!-- ═══════════ 收口 ═══════════ -->
+<section id="s10" class="sec alt"><div class="wrap">
+  <div class="sec-head">
+    <span class="sec-no mono">CLOSING</span>
+    <h2>六条铁律：主流程不能被拖住</h2>
+    <p class="sec-lead">技术实现不是炫技，是取舍。每一条铁律都在回答同一个问题：这个附属设施坏了，支付还能不能走？</p>
+  </div>
+
+  <div class="three-law">
+    <div class="law"><span class="mono">RULE 01</span><p><b>主流程优先。</b>日志、缓存、批处理、报表都是附属设施；它们可以慢、可以降级、可以暂时不在，但不能阻塞支付主流程。</p></div>
+    <div class="law"><span class="mono">RULE 02</span><p><b>同步调用，异步处理。</b>入口先释放，消息队列吸收峰值；消费者按瓶颈单独扩容，故障点被隔离，排障更容易。</p></div>
+    <div class="law"><span class="mono">RULE 03</span><p><b>缓存是副本，不是仓库。</b>先持久化（MQ / DB），再放 Redis 副本；缓存挂了只影响速度，不丢数据。</p></div>
+    <div class="law"><span class="mono">RULE 04</span><p><b>日志是黑匣子，不是主电路。</b>写日志失败或超时要果断放弃；辅助服务不能反噬核心，也不要过度设计。</p></div>
+    <div class="law"><span class="mono">RULE 05</span><p><b>先问需求本质，再动技术。</b>50 万张券要的不是 2 秒，是“知道它还在跑”；能用非技术方案，就别上架构。</p></div>
+    <div class="law"><span class="mono">RULE 06</span><p><b>少即是稳。</b>99.9%^N 会衰减；微服务按扩展速度、安全属性、团队规模拆；日切后的批处理统一进平台，错峰、限额、可监控。</p></div>
+  </div>
+
+  <div class="quiz" id="quiz">
+    <div class="q-item is-open"><div class="q-i mono">Q01</div><div class="q-t">「同步调用 + 异步处理」并不让单笔处理变快，为什么仍是支付行业的最佳实践？</div><div class="q-a">它把调用方从「等处理完」中释放出来，入口快速腾空；峰值放进消息队列，消费者按瓶颈单独扩容；解耦后故障点被隔离，排障更容易。单笔处理时间取决于消费者，但系统吞吐、资源效率和可扩展性都提升。</div></div>
+    <div class="q-item"><div class="q-i mono">Q02</div><div class="q-t">缓存不是持久化存储。把支付请求只放 Redis 会有什么后果？正确做法是什么？</div><div class="q-a">Redis 故障时请求丢失、无法恢复。正确做法：收到请求先发布到消息队列（持久化），Redis 只存副本供后续处理；MQ 还可以做批量入库。缓存只是持久数据集的子集副本，不是主存储。</div></div>
+    <div class="q-item"><div class="q-i mono">Q03</div><div class="q-t">日志系统为什么会拖垮支付通知？两条设计红线是什么？</div><div class="q-a">日志是辅助服务。案例中日志写 MySQL 失败后应用停止工作，导致银行结果无法转发给电商平台，所有通知中断。红线：① 辅助服务故障绝不能影响核心，写失败或超时就放弃；② 不要过度设计，低查询价值的日志不必上主备/DR/昂贵存储。</div></div>
+    <div class="q-item"><div class="q-i mono">Q04</div><div class="q-t">「50 万张券 2–3 秒生成」的需求本质是什么？三个非技术方案是什么？</div><div class="q-a">本质是组织者担心系统宕机、需要知道生成进度，不是生成速度。三个方案：热咖啡（等待提示）、进度条、转圈。技术成本接近零，却解决了心理需求。</div></div>
+    <div class="q-item"><div class="q-i mono">Q05</div><div class="q-t">99.9% 的 4 个服务串联，整体可靠性是多少？微服务该按什么拆？</div><div class="q-a">99.9%^4 = 99.60%，30 天每月约 172.8 分钟停机。微服务按业务扩展速度、信息安全属性（PCI 数据分离）、团队规模三条判断；不是颗粒度越小越好。</div></div>
+    <div class="q-item"><div class="q-i mono">Q06</div><div class="q-t">日切为什么选在凌晨 1 点之后？批处理平台要管什么？</div><div class="q-a">各金融机构日终时间不同（24:00 / 01:00），要等所有机构都能提供 T 日对账文件，并确保临界点请求计入 T 日。批处理平台统一配置、修改、监控、启停；自动控制、资源上限、允许时长、依赖检查、异常处置、业务与技术批处理全纳入，并通报结果。</div></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div>
+    <p class="mono">CHAPTER VISUAL NOTES / 2026-12-13</p>
+    <p>同步异步、批量入账、缓存五层与两条红线、六类日志与日志架构、非技术设计、99.9%^N、微服务三维度、日切与批处理平台。原书：陈斌《一本书读懂支付》第 9 章「支付的技术实现」 · <a href="https://book.douban.com/subject/36422205/" target="_blank" rel="noopener">豆瓣条目</a></p>
+  </div>
+  <div class="foot-r mono">
+    <a href="../ch08/">← 第 8 章</a>
+    <span class="foot-soon">第 10 章 · 待更新</span>
+    <a href="../">章节索引</a>
+  </div>
+</div></footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
