@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>飞行中换引擎：支付的技术运维｜一本书读懂支付 · 第 10 章</title>
+<meta name="description" content="《一本书读懂支付》第 10 章可视化笔记：技术载体四个时代、云服务与双供应商、Docker 与 Kubernetes、DNS/NTP/备份、双活与多活、数据库梯级、灰度发布、监控告警、灾备 RTO/RPO、运维自动化。">
+<meta name="theme-color" content="#0E2233">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230E2233'/%3E%3Cpath d='M16 6 L26 16 L16 26 L6 16 Z' fill='none' stroke='%23C8A45C' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23C8A45C'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-top mono"><span>STUDY NOTES · BOOK 01</span><span>CH.10 · TECH OPS</span><span>2026-12-13</span></div>
+    <div class="hero-kicker mono">§ 10 / 支付的技术运维</div>
+    <h1 class="hero-title">飞行中换引擎</h1>
+    <p class="hero-sub">支付不能停，基础设施、应用和数据库却必须不停升级、切换、演练。<b>每一次变更，都要先问：爆炸半径多大，能不能回滚。</b></p>
+    <div class="hero-rail nine">
+      <div class="hr hi"><b>01</b><i>载体</i><em>主机 → IDC → 虚拟化 → 云</em></div>
+      <div class="hr"><b>02</b><i>云商</i><em>双供应商，别被绑架</em></div>
+      <div class="hr"><b>03</b><i>容器</i><em>20GB → 200MB</em></div>
+      <div class="hr"><b>04</b><i>基础</i><em>DNS / NTP / 备份</em></div>
+      <div class="hr"><b>05</b><i>多活</i><em>一写多读，AB 可切</em></div>
+      <div class="hr"><b>06</b><i>发布</i><em>1% → 5% → 25% → 100%</em></div>
+      <div class="hr"><b>07</b><i>监控</i><em>±5% 预警带</em></div>
+      <div class="hr"><b>08</b><i>灾备</i><em>RTO 30 / RPO 5</em></div>
+      <div class="hr"><b>09</b><i>自动</i><em>脚本要有刹车</em></div>
+    </div>
+    <div class="hero-stats four">
+      <div class="stat"><span>技术载体</span><b>4 代</b><em>主机 / IDC / 虚拟化 / 云</em></div>
+      <div class="stat"><span>容器 vs VM</span><b>100×</b><em>20GB → 200MB</em></div>
+      <div class="stat"><span>监控预警带</span><b>±5%</b><em>越带就告警</em></div>
+      <div class="stat"><span>灾备目标</span><b>30 / 5</b><em>RTO 分钟 / RPO 分钟</em></div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════ 01 四个时代 ═══════════ -->
+<section id="s01" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 01</span>
+      <h2>四个时代：支付系统换过四次地基</h2>
+      <p class="sec-lead">主机、IDC、虚拟化、云。每一次都不只是换硬件，而是把资源粒度、交付节奏和运维责任一起换掉。云让交付从月变成分钟，也让“被一家供应商绑架”成为新的风险。</p>
+    </div>
+    <div class="lab era-lab">
+      <div class="ops-tabs" id="eraTabs">
+        <button data-e="main" class="is-on">主机时代</button>
+        <button data-e="idc">IDC 时代</button>
+        <button data-e="vm">虚拟化时代</button>
+        <button data-e="cloud">云服务时代</button>
+      </div>
+      <div class="era-track" id="eraTrack">
+        <div class="era-node is-on" data-e="main"><b>01</b><span>主机</span><em>一台一台买</em></div>
+        <div class="era-node" data-e="idc"><b>02</b><span>IDC</span><em>自己建机房</em></div>
+        <div class="era-node" data-e="vm"><b>03</b><span>虚拟化</span><em>一台变十台</em></div>
+        <div class="era-node" data-e="cloud"><b>04</b><span>云</span><em>按需取用</em></div>
+      </div>
+      <div class="era-grid">
+        <div class="era-cell"><span class="mono">典型单位</span><b id="eraUnit">一台主机</b></div>
+        <div class="era-cell"><span class="mono">扩容方式</span><b id="eraScale">加机器</b></div>
+        <div class="era-cell"><span class="mono">交付节奏</span><b id="eraSpeed">以月计</b></div>
+        <div class="era-cell"><span class="mono">主要代价</span><b id="eraCost">贵、慢</b></div>
+      </div>
+      <p class="lab-note" id="eraNote">主机时代：一个系统住在一台大机器里，稳定但昂贵；扩容靠买更大的机器，交付以月计。</p>
+    </div>
+    <div class="aside">四次迁移的共同点：<b>资源越切越细，交付越来快，运维责任越往上层走</b>。到了云时代，运维不再只管机器，还要管供应商、账单和迁移出口。</div>
+  </div>
+</section>
+
+<!-- ═══════════ 02 云商 ═══════════ -->
+<section id="s02" class="sec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 02</span>
+      <h2>云服务与双供应商：电费单也是风险</h2>
+      <p class="sec-lead">云服务像家里的电：打开开关就有。但电费单会涨，供应商也会换。支付机构不能把全部身家押在一家云上；双供应商不是为了“多花钱”，是为了在涨价时还有一条腿能走。</p>
+    </div>
+    <div class="lab vendor-lab">
+      <div class="ops-tabs" id="vendorTabs">
+        <button data-v="single" class="is-on">单供应商</button>
+        <button data-v="dual">双供应商</button>
+      </div>
+      <div class="vendor-board" id="vendorBoard">
+        <div class="vendor-cloud"><span class="mono" id="vendorName">A 云</span><b id="vendorBill">¥ 数百万 / 月</b><em id="vendorTerm">第二年续费</em></div>
+        <div class="vendor-link"><i></i><span id="vendorLink">全部系统</span></div>
+        <div class="vendor-cloud second"><span class="mono">B 云</span><b id="vendorB">—</b><em id="vendorBTerm">尚未接入</em></div>
+      </div>
+      <div class="vendor-meter"><span>被绑架指数</span><div class="vmeter"><i id="vendorBar" style="width:90%"></i></div><b id="vendorRisk">高</b></div>
+      <p class="lab-note" id="vendorNote">单供应商：第一年免费迁移、费用减免；第二年每月数百万元。想走，迁移成本高，议价空间小。</p>
+    </div>
+    <div class="aside">书里的真实案例：A 云先免费帮忙迁移、集成，第二年按月收数百万元；机构把 <b>50%</b> 的服务迁到 B 云后，A 云才重新谈价格。双供应商的筹码，是“我真的能走”。</div>
+  </div>
+</section>
+
+<!-- ═══════════ 03 容器 ═══════════ -->
+<section id="s03" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 03</span>
+      <h2>Docker 与 Kubernetes：省下 100 倍资源，也多出 100 倍管理对象</h2>
+      <p class="sec-lead">VM 约 20GB，容器约 200MB；同一台物理机，从 10 台 VM 变成 1000 个容器。容器省资源、启动快，但没有 K8s，运维就会被 1000 个“小盒子”淹没。</p>
+    </div>
+    <div class="lab box-lab">
+      <div class="ops-tabs" id="boxTabs">
+        <button data-b="vm" class="is-on">VMware / VM</button>
+        <button data-b="docker">Docker 容器</button>
+      </div>
+      <div class="box-compare">
+        <div class="box-unit"><span class="mono">单实例体积</span><b id="boxSize">约 20 GB</b><em>含完整操作系统</em></div>
+        <div class="box-unit"><span class="mono">一台物理机可跑</span><b id="boxCount">约 10 台</b><em>运维对象</em></div>
+        <div class="box-unit"><span class="mono">启动速度</span><b id="boxBoot">分钟级</b><em>冷启动</em></div>
+      </div>
+      <div class="box-bars">
+        <div class="bbar-row"><span>资源占用</span><div class="bbar"><i id="boxBar1" style="width:100%"></i></div><b id="boxBar1T">100%</b></div>
+        <div class="bbar-row"><span>管理对象</span><div class="bbar"><i id="boxBar2" style="width:10%"></i></div><b id="boxBar2T">10 个</b></div>
+      </div>
+      <p class="lab-note" id="boxNote">VMware：每台 VM 都带一套操作系统，20GB 起步；一台物理机通常跑 10 台，运维还管得过来。</p>
+    </div>
+    <div class="aside"><b>K8s 不是“更高级的 Docker”</b>：Docker 负责把应用装进容器；Kubernetes 负责在成百上千个容器之间部署、扩展、灰度、回滚和发现。容器越多，编排越重要。</div>
+  </div>
+</section>
+
+<!-- ═══════════ 04 基础服务 ═══════════ -->
+<section id="s04" class="sec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 04</span>
+      <h2>数据中心三件套：DNS、NTP、备份</h2>
+      <p class="sec-lead">这三样东西平时没人注意，坏了却能让整个支付停摆。DNS 解析错，网站全瘫；NTP 时间错，交易和对账都不可信；备份没恢复过，等于没有备份。</p>
+    </div>
+    <div class="lab base-lab">
+      <div class="base-chain" id="baseChain">
+        <div class="base-node is-on" data-s="dns"><b>DNS</b><span>域名 → IP</span></div>
+        <i class="base-link"></i>
+        <div class="base-node" data-s="ntp"><b>NTP</b><span>标准时间</span></div>
+        <i class="base-link"></i>
+        <div class="base-node" data-s="backup"><b>备份</b><span>最后一份数据</span></div>
+      </div>
+      <div class="base-detail">
+        <div class="base-top"><span class="mono" id="baseK">BASE 01 / DNS</span><b id="baseName">域名解析</b></div>
+        <p class="lab-note" id="baseWhat">把域名翻译成 IP。所有支付请求的第一步，几乎都要先过它。</p>
+        <div class="base-grid">
+          <div><span class="mono">坏了会怎样</span><p id="baseFail">域名解析不了，网站和支付入口一起消失。</p></div>
+          <div><span class="mono">兜底动作</span><p id="baseBackup">多线路、多供应商、变更窗口、保留旧解析、应急切流。</p></div>
+        </div>
+      </div>
+      <p class="lab-note" id="baseNote">书里的案例：DNS 集群做例行路由器升级，同步机制被自动升级，整个集群中断，从夜里持续到第二天 10:00，大量支付不可用。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 05 双活 / 多活 / 数据库 ═══════════ -->
+<section id="s05" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 05</span>
+      <h2>双活、多活与数据库梯级：一写多读，别双写</h2>
+      <p class="sec-lead">同城双活靠 2–5ms 的延时；多活不是多花钱，N 个数据中心的总资源是 100+100/(N−1)。数据库更要有“主、备、延”三级：延时库差 8 小时，专门用来对付误删和删库。</p>
+    </div>
+    <div class="lab aa-lab">
+      <div class="ops-tabs" id="aaTabs">
+        <button data-a="single" class="is-on">单活</button>
+        <button data-a="dual">同城双活</button>
+        <button data-a="multi">多活</button>
+      </div>
+      <div class="aa-board">
+        <div class="aa-dc" id="aaA"><b>A 中心</b><span>读写</span><em>100% 流量</em></div>
+        <div class="aa-middle"><i></i><span class="mono" id="aaLatency">无跨中心</span></div>
+        <div class="aa-dc" id="aaB"><b>B 中心</b><span>只读</span><em>0% 流量</em></div>
+      </div>
+      <div class="aa-stats">
+        <div><span class="mono">写请求</span><b id="aaWrite">100%</b></div>
+        <div><span class="mono">读请求</span><b id="aaRead">0%</b></div>
+        <div><span class="mono">AB 切换</span><b id="aaSwitch">不可</b></div>
+      </div>
+      <p class="lab-note" id="aaNote">单活：一个中心读写，另一个中心不存在；出了事只能原地修。</p>
+      <div class="aa-res">
+        <div class="aa-res-head"><span class="mono">多活资源账</span><b id="aaResource">200 个资源</b></div>
+        <input type="range" id="aaN" min="2" max="6" step="1" value="2" aria-label="数据中心数量">
+        <div class="aa-res-foot"><span id="aaNLabel">2 个中心</span><span id="aaFormula">100 + 100/(2−1) = 200</span></div>
+      </div>
+    </div>
+    <div class="lab db-lab">
+      <div class="ops-tabs" id="dbTabs">
+        <button data-d="main" class="is-on">主 + 备</button>
+        <button data-d="delay">主 + 备 + 延 8h</button>
+      </div>
+      <div class="db-board">
+        <div class="db-node"><b>主库</b><span>读写</span><em>业务变更</em></div>
+        <i class="db-arrow">→</i>
+        <div class="db-node"><b>备库</b><span>同步</span><em>亦步亦趋</em></div>
+        <i class="db-arrow" id="dbArrow2" style="opacity:.15">→</i>
+        <div class="db-node dim" id="dbDelayNode"><b>延时库</b><span>差 8 小时</span><em>最后防线</em></div>
+      </div>
+      <div class="db-stats">
+        <div><span class="mono">数据延迟</span><b id="dbDelay">0 小时</b></div>
+        <div><span class="mono">误删风险</span><b id="dbRisk">同步到备库</b></div>
+        <div><span class="mono">恢复来源</span><b id="dbSource">备库</b></div>
+      </div>
+      <p class="lab-note" id="dbNote">主 + 备：任何变更都会同步到备库。一次误删、一次恶意删库，备库也会跟着没。</p>
+    </div>
+    <div class="aside">双活不推荐“双写”：支付写入只占 <b>10%</b>，读取占 <b>90%</b>；一个中心读写、另一个只读，已经够用，还能避免数据一致性灾难。</div>
+  </div>
+</section>
+
+<!-- ═══════════ 06 灰度 ═══════════ -->
+<section id="s06" class="sec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 06</span>
+      <h2>灰度发布：1% 也可能引发完美风暴</h2>
+      <p class="sec-lead">灰度不是“慢一点上线”，是把爆炸半径切成可观察的小块：1% → 5% → 25% → 50% → 100%。首轮观察 24 小时，之后每轮 4 小时；不行就回滚。</p>
+    </div>
+    <div class="lab canary-lab">
+      <div class="canary-head"><span class="mono">发布池</span><b id="canaryPct">1%</b><em id="canaryWait">观察 24 小时</em></div>
+      <input type="range" id="canaryRange" min="0" max="4" step="1" value="0" aria-label="灰度比例">
+      <div class="canary-bar"><i id="canaryBar" style="width:1%"></i><span id="canaryPool">1,000 / 100,000 笔/分钟</span></div>
+      <div class="canary-steps" id="canarySteps">
+        <span class="is-on">1%</span><span>5%</span><span>25%</span><span>50%</span><span>100%</span>
+      </div>
+      <p class="lab-note" id="canaryNote">1% 进灰度池，观察 24 小时；没有大问题，再放到 5%。</p>
+      <div class="canary-storm" id="canaryStorm">全量发布：ZooKeeper 全量更新包可能瞬间打满网络。2017 年某支付机构因此整站瘫痪——发布再小，也要有灰度、观察和回滚。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 07 监控 ═══════════ -->
+<section id="s07" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 07</span>
+      <h2>监控与告警：别等客户打客服电话</h2>
+      <p class="sec-lead">支付流量有日周期：中午 11:00–12:00、下午 17:00–18:00 是高峰。把今天和上周同一天比，画一条 ±5% 预警带；越带就告警，不用等人盯屏幕。</p>
+    </div>
+    <div class="lab mon-lab">
+      <div class="mon-chart">
+        <div class="mon-band"></div>
+        <div class="mon-line"></div>
+        <div class="mon-marker" id="monMarker" style="left:50%"></div>
+        <div class="mon-axis mono"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+      </div>
+      <div class="mon-controls">
+        <label for="monRange">交易量偏离基线</label>
+        <input type="range" id="monRange" min="-15" max="15" step="1" value="0">
+        <b id="monValue">0%</b>
+      </div>
+      <div class="mon-stats">
+        <div><span class="mono">预警带</span><b>±5%</b></div>
+        <div><span class="mono">当前状态</span><b id="monState">正常</b></div>
+        <div><span class="mono">发现时延</span><b id="monDelay">自动 · 秒级</b></div>
+      </div>
+      <div class="ops-tabs" id="monTabs">
+        <button data-m="manual" class="is-on">人工盯屏</button>
+        <button data-m="auto">自动告警</button>
+      </div>
+      <p class="lab-note" id="monNote">人工盯屏：真正由监控人员先发现的情况很少，通常是客户打客服电话才知道。自动告警：越过 ±5% 直接拉起电话会议。</p>
+    </div>
+    <div class="aside">监控范围不止应用：<b>系统、网络、安全、任务、应用</b>五类都要看。日志是监控的主要数据来源；没有规范日志，监控就是瞎子。</div>
+  </div>
+</section>
+
+<!-- ═══════════ 08 灾备 ═══════════ -->
+<section id="s08" class="sec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 08</span>
+      <h2>灾备 RTO / RPO：先定能丢多少，再谈怎么救</h2>
+      <p class="sec-lead">RTO 是服务能停多久，RPO 是数据能丢多少。书里的例子：1:45 完成备份，2:00 数据中心火灾，2:30 从第二中心恢复——RTO 30 分钟；异步复制差 5 分钟，RPO 5 分钟。</p>
+    </div>
+    <div class="lab dr-lab">
+      <div class="dr-timeline">
+        <div class="dr-event" style="left:25%"><b>1:45</b><span>备份完成</span></div>
+        <div class="dr-event bad" style="left:50%"><b>2:00</b><span>火灾</span></div>
+        <div class="dr-event good" style="left:96%"><b>2:30</b><span>恢复</span></div>
+        <div class="dr-fill" id="drFill" style="left:50%;width:50%"></div>
+      </div>
+      <div class="dr-controls">
+        <div><label for="drRto">RTO（服务中断）</label><input type="range" id="drRto" min="5" max="60" step="5" value="30"><b id="drRtoVal">30 分钟</b></div>
+        <div><label for="drRpo">RPO（数据损失）</label><input type="range" id="drRpo" min="0" max="30" step="1" value="5"><b id="drRpoVal">5 分钟</b></div>
+      </div>
+      <div class="dr-verdict" id="drVerdict">达标：RTO ≤ 30 分钟，RPO ≤ 5 分钟。</div>
+      <p class="lab-note" id="drNote">灾备不是技术部的独角戏：RTO / RPO 是业务决策，管理层要先定“能停多久、能丢多少”，技术再设计方案；每年至少一次实战演练。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 09 自动化 ═══════════ -->
+<section id="s09" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 09</span>
+      <h2>运维自动化：脚本要有眼睛，也要有刹车</h2>
+      <p class="sec-lead">自动化能把重复操作从人手里拿走，也能在几秒内把错误放大到所有服务器。书里的 JDK 更新事故：一个夜间脚本，全局执行，连 JVM 参数一起改，直接把系统打挂。</p>
+    </div>
+    <div class="lab auto-lab">
+      <div class="ops-tabs" id="autoTabs">
+        <button data-a="global" class="is-on">全局脚本</button>
+        <button data-a="guard">灰度 + 审批 + 回滚</button>
+      </div>
+      <div class="auto-board">
+        <div class="auto-script"><span class="mono">脚本</span><b>update-jdk.sh</b><em>500 台应用服务器</em></div>
+        <div class="auto-arrow">→</div>
+        <div class="auto-fleet" id="autoFleet"></div>
+      </div>
+      <div class="auto-stats">
+        <div><span class="mono">爆炸半径</span><b id="autoBlast">500 台</b></div>
+        <div><span class="mono">恢复时间</span><b id="autoTime">数小时</b></div>
+        <div><span class="mono">回滚</span><b id="autoRollback">没有</b></div>
+      </div>
+      <p class="lab-note" id="autoNote">全局脚本：一条命令推全量，错了就是全量错。JDK 更新还顺手改了 JVM 参数，测试没覆盖到，夜里直接打挂。</p>
+    </div>
+    <div class="aside">自动化四件套：<b>观察</b>（日志/指标）、<b>限速</b>（分批）、<b>审批</b>（谁有权）、<b>回滚</b>（怎么退）。缺一件，脚本就是一把没有保险的枪。</div>
+  </div>
+</section>
+
+<!-- ═══════════ 10 收口 ═══════════ -->
+<section id="s10" class="sec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 10</span>
+      <h2>七条铁律：飞行中换引擎</h2>
+      <p class="sec-lead">技术运维不是炫技，是在“不能停”的约束下做变更。每一条铁律都在回答同一个问题：这次操作，最坏会坏多大、能不能退、多久能恢复？</p>
+    </div>
+    <div class="three-law">
+      <div class="law"><b class="mono">01</b><p><strong>变更先问爆炸半径</strong>：能灰度就不全量，能分批就不一把推。</p></div>
+      <div class="law"><b class="mono">02</b><p><strong>基础服务当单点</strong>：DNS、NTP、备份都要有备用路径和演练。</p></div>
+      <div class="law"><b class="mono">03</b><p><strong>双活不双写</strong>：一写多读，AB 可切；双写的一致性代价太高。</p></div>
+      <div class="law"><b class="mono">04</b><p><strong>多活算总账</strong>：N 活总资源 = 100 + 100/(N−1)，不是简单乘以 N。</p></div>
+      <div class="law"><b class="mono">05</b><p><strong>监控看基线</strong>：±5% 越带就告警，别等客户打客服电话。</p></div>
+      <div class="law"><b class="mono">06</b><p><strong>灾备是业务决策</strong>：RTO/RPO 先定，再谈技术；演练过才算数。</p></div>
+      <div class="law"><b class="mono">07</b><p><strong>自动化要有刹车</strong>：观察、限速、审批、回滚，缺一不可。</p></div>
+    </div>
+    <div class="quiz" id="quiz">
+      <div class="q-item"><button class="q-t">为什么同城双活不推荐数据库双写？</button><div class="q-a">支付写入只占约 10%，读取占 90%；一个中心读写、另一个只读已经够用。双写会带来数据一致性风险，收益不值。</div></div>
+      <div class="q-item"><button class="q-t">容器比 VM 小多少？为什么还需要 K8s？</button><div class="q-a">同一应用 VM 约 20GB，容器约 200MB，差 100 倍；一台物理机可从 10 台 VM 变成 1000 个容器，必须靠 K8s 做部署、扩展、灰度、回滚和发现。</div></div>
+      <div class="q-item"><button class="q-t">DNS 坏了为什么整站会瘫？</button><div class="q-a">域名解析不了，用户连支付入口都找不到；书里 DNS 集群升级导致从夜里到次日 10:00 的中断。</div></div>
+      <div class="q-item"><button class="q-t">RTO 和 RPO 分别是什么？30 / 5 怎么算？</button><div class="q-a">RTO 是服务允许中断的时间，RPO 是数据允许损失的时间。2:00 火灾、2:30 恢复 → RTO 30 分钟；异步复制差 5 分钟 → RPO 5 分钟。</div></div>
+      <div class="q-item"><button class="q-t">灰度发布为什么能降低风险？</button><div class="q-a">把一次全量发布切成 1%/5%/25%/50%/100% 的小块，每块观察再放大；出问题只影响一小部分流量，能回滚。</div></div>
+      <div class="q-item"><button class="q-t">自动化为什么是双刃剑？</button><div class="q-a">它能在几秒内完成大量操作，也能在几秒内把错误放大到全量；必须有观察、限速、审批和回滚。</div></div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>BOOK 01 · PAYMENT PRIMER · CH.10</span>
+    <span>2026-12-13 · 飞行中换引擎</span>
+    <a href="https://book.douban.com/subject/36422205/" target="_blank" rel="noopener">豆瓣 · 一本书读懂支付 ↗</a>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
