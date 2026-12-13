@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "八站接力，两次翻译：一笔支付在系统里怎么走"
-date: 2026-12-13 20:28:00 +0800
+date: 2026-12-09 12:00:00 +0800
 categories: payment notes
 tags: 支付 支付中 支付应用设计 八站接力 两套语言 幂等 请求状态 指令状态 掉单 风控 计费 账务 账户
 ---
@@ -32,7 +32,7 @@ tags: 支付 支付中 支付应用设计 八站接力 两套语言 幂等 请�
 
 工程上要做的第一件事，是给八站各定一份契约：输入是什么、动作是什么、产出落到哪张表、失败怎么退。契约不清，后面加再多监控也只是看见错误，定位不到原因。
 
-![八站接力：从接收到余额](/assets/images/posts/2026-12-13-payment-book-ch7-payment-application-design/01-八站接力.png)
+![八站接力：从接收到余额](/assets/images/posts/2026-12-09-payment-book-ch7-payment-application-design/01-八站接力.png)
 
 图上停在第一站「接收」：进度 1/8，右侧列出输入、动作、产出、最容易坏在哪与系统落点。点「存储」会展开 0–6 个月、7–24 个月、2 年以上三档。
 
@@ -86,7 +86,7 @@ tags: 支付 支付中 支付应用设计 八站接力 两套语言 幂等 请�
 
 我们给每家银行一个适配器，核心只认一套标准参数。适配器要有字段级单测、金额单位断言、签名校验；所有映射可配置、可审计，不能散落在业务代码里。
 
-![两次翻译：商户字段怎么映射到银行字段](/assets/images/posts/2026-12-13-payment-book-ch7-payment-application-design/02-两次翻译.png)
+![两次翻译：商户字段怎么映射到银行字段](/assets/images/posts/2026-12-09-payment-book-ch7-payment-application-design/02-两次翻译.png)
 
 图上默认选中 TradeNo 到 merchant_order_id：商户订单号要补机构前缀，才能从商户内唯一变成全局唯一。
 
@@ -109,7 +109,7 @@ tags: 支付 支付中 支付应用设计 八站接力 两套语言 幂等 请�
 
 工程上，幂等要做在指令级，不是只做在 API 入口；监控要盯指令成功率，不是只盯请求 QPS。响应丢了商户一定会重试，系统要能安全吸收，而不是把重试变成第二笔生意。
 
-![幂等：3 次请求只扣 1 次](/assets/images/posts/2026-12-13-payment-book-ch7-payment-application-design/03-幂等.png)
+![幂等：3 次请求只扣 1 次](/assets/images/posts/2026-12-09-payment-book-ch7-payment-application-design/03-幂等.png)
 
 图上默认还没跑：请求 0 次、扣款 0 次。点「模拟商户重试 3 次」会变成 3 次请求、1 次扣款、0 次重复扣款；关掉幂等键再跑，是 3 次请求、3 次扣款。
 
@@ -137,7 +137,7 @@ tags: 支付 支付中 支付应用设计 八站接力 两套语言 幂等 请�
 
 书里还介绍了有限状态机和领域驱动设计：前者管状态迁移，后者划子系统边界；方法的名字不重要，落地后就是这套状态机加事件日志，以及五个子系统的清晰边界。
 
-![两套状态：请求状态与指令状态分开管](/assets/images/posts/2026-12-13-payment-book-ch7-payment-application-design/04-两套状态.png)
+![两套状态：请求状态与指令状态分开管](/assets/images/posts/2026-12-09-payment-book-ch7-payment-application-design/04-两套状态.png)
 
 图上默认停在「已创建」：点「提交指令」会进入「已提交」；点「超时无响应」会进入「未知」，再用查询把未知补记成成功或失败。
 
@@ -163,7 +163,7 @@ tags: 支付 支付中 支付应用设计 八站接力 两套语言 幂等 请�
 
 工程上，发出指令后保留 UNKNOWN，主动查询，按对账兜底。超时阈值不是技术参数，是经验参数：阈值太短，会把「银行已扣款、回包慢」误判成失败；阈值太长，未知订单会挂很久。稳妥做法是三层：实时查询、日终对账、人工差错处理。
 
-![掉单：资金流与信息流在同一条时间轴分叉](/assets/images/posts/2026-12-13-payment-book-ch7-payment-application-design/05-掉单.png)
+![掉单：资金流与信息流在同一条时间轴分叉](/assets/images/posts/2026-12-09-payment-book-ch7-payment-application-design/05-掉单.png)
 
 图上把资金流与信息流放在同一条时间轴：t+0.2s 银行已扣款，t+0.3s 回包丢失，支付系统等到 t+10s 才判超时；中间 9.8s 就是未知窗口。
 
@@ -187,7 +187,7 @@ tags: 支付 支付中 支付应用设计 八站接力 两套语言 幂等 请�
 
 工程上，我们要管好风控的规则预算，不是只管规则数量。加规则之前先减规则，或者把重逻辑挪到异步的事后分析；监控盯 p99 耗时、超时率、超时后通过率，以及人工复核的产能。规则越多，通过率越高，不等于风控越好。
 
-![风控预算：20–30ms 内给出结论](/assets/images/posts/2026-12-13-payment-book-ch7-payment-application-design/06-风控预算.png)
+![风控预算：20–30ms 内给出结论](/assets/images/posts/2026-12-09-payment-book-ch7-payment-application-design/06-风控预算.png)
 
 图上未勾选任何特征：白名单、黑名单、金额、时间四步照常跑完，累计 18ms，结论「通过」。勾选「叠加 3 条自定义规则」会到 32ms，超过 30ms 预算，变成「超时 → 通过」。
 
@@ -214,7 +214,7 @@ tags: 支付 支付中 支付应用设计 八站接力 两套语言 幂等 请�
 
 工程上，我们要把费率版本化，让计费明细能追溯到规则；内扣外扣写进合同，计费结果进账务，再分到商户、支付机构、代理商、卡组织或金融机构。计费引擎算错一次，后面账务、结算、出款会一起错。
 
-![计费：六种方式，一个备付金](/assets/images/posts/2026-12-13-payment-book-ch7-payment-application-design/07-计费.png)
+![计费：六种方式，一个备付金](/assets/images/posts/2026-12-09-payment-book-ch7-payment-application-design/07-计费.png)
 
 图上金额停在 500 万元、方式停在金额梯级：落在 100–1000 万元档，费率 1.6%，费用 8.00 万元；内扣商户到手 492.00 万元，外扣备付金仍是 500.00 万元。
 
@@ -235,7 +235,7 @@ tags: 支付 支付中 支付应用设计 八站接力 两套语言 幂等 请�
 
 我们要先凭证后余额，借贷要平衡，凭证要签章；账户更新走异步批量，账实差异要实时监控；调账必须走审批，说明原委，记录前因后果，备查审计。
 
-![账务与账户：余额是结果，凭证是原因](/assets/images/posts/2026-12-13-payment-book-ch7-payment-application-design/08-账务与账户.png)
+![账务与账户：余额是结果，凭证是原因](/assets/images/posts/2026-12-09-payment-book-ch7-payment-application-design/08-账务与账户.png)
 
 图上默认账面余额 1,000.00 元，账务合计也是 1,000.00 元，差额 0。点「直接改余额 +100」会变成余额 1,100.00 元、账务 1,000.00 元，差额 100.00 元且找不到凭证。
 
@@ -299,7 +299,7 @@ tags: 支付 支付中 支付应用设计 八站接力 两套语言 幂等 请�
 
 如果这一章只带走一件事：先把八站的输入、产出、落点画出来。画不出来，说明系统里还有黑盒；黑盒越多，出事时越只能靠猜。
 
-![接入与收口：三家银行一套标准参数](/assets/images/posts/2026-12-13-payment-book-ch7-payment-application-design/09-接入与收口.png)
+![接入与收口：三家银行一套标准参数](/assets/images/posts/2026-12-09-payment-book-ch7-payment-application-design/09-接入与收口.png)
 
 图上默认银行 A 的三个字段：amount、order_no、auth_code；切到银行 B 是 txnAmt、outTradeNo、verifyCode，切到银行 C 是 pay_amount、merchant_order_id、authCode，核心始终只认 amount、tradeNo、authCode。
 
