@@ -32,9 +32,9 @@
   }
 
   /* ── §01 同步 / 异步调度台 ─────────────────────────── */
-  const FLOW = { n: 12, windows: 3, processMs: 120, acceptMs: 5 };
+  const FLOW = { n: 12, windows: 3, processMs: 120, acceptMs: 5, speed: 0.12 };
   let flowMode = 'sync';
-  let flowTimer = null;
+  let flowRaf = 0;
   let flowT = 0;
 
   function flowData(mode) {
@@ -58,11 +58,45 @@
     };
   }
 
+  /* 队列深度：异步模式下已入队、消费者还没开工的条数（同步模式恒为 0） */
+  function flowDepth(d, t) {
+    if (flowMode !== 'async') return 0;
+    let n = 0;
+    for (const j of d.jobs) if (t >= j.accept && t < j.start) n++;
+    return n;
+  }
+
   function flowBuild() {
     const d = flowData(flowMode);
     $('#flowTrack').innerHTML = d.jobs.map((j) => `
       <div class="fjob" data-i="${j.i}"><i class="mono">J${String(j.i + 1).padStart(2, '0')}</i><em>等</em></div>
     `).join('');
+
+    // 时间轴：入口占用条 + 队列积压阶梯面积。两种模式即使停在终态也一眼不同。
+    const total = d.total;
+    const cuts = [...new Set([0, total, ...d.jobs.flatMap((j) => [j.accept, j.start])])].sort((a, b) => a - b);
+    let path = 'M0 10';
+    let prev = 0;
+    cuts.forEach((t) => {
+      const dep = flowDepth(d, t);
+      path += ` L${t} ${10 - prev} L${t} ${10 - dep}`;
+      prev = dep;
+    });
+    path += ` L${total} 10 Z`;
+    $('#flowTl').innerHTML = `
+      <div class="tl-top mono"><span>时间轴</span><b id="flowClock">0 ms</b></div>
+      <div class="tl-row">
+        <span class="tl-k mono">入口占用</span>
+        <div class="tl-plot"><i class="tl-fill" id="tlEntry"></i><i class="tl-head"></i></div>
+        <b class="tl-v mono">${d.entryClear} ms</b>
+      </div>
+      <div class="tl-row">
+        <span class="tl-k mono">队列积压</span>
+        <div class="tl-plot"><div class="tl-clip" id="tlQueue"><svg viewBox="0 0 ${total} 10" preserveAspectRatio="none" aria-hidden="true"><path d="${path}"/></svg></div><i class="tl-head"></i></div>
+        <b class="tl-v mono">${d.queue ? '峰值 ' + d.queue + ' 条' : '无积压'}</b>
+      </div>
+      <div class="tl-axis mono"><span>0</span><span>120</span><span>240</span><span>360</span><span>${total} ms</span></div>
+    `;
   }
 
   function flowState(j, t) {
@@ -85,6 +119,16 @@
       const em = el.querySelector('em');
       if (em) em.textContent = label;
     });
+
+    // 时间轴同步推进
+    const k = Math.max(0, Math.min(1, t / d.total));
+    const entry = $('#tlEntry');
+    if (entry) entry.style.width = (Math.min(t, d.entryClear) / d.total * 100) + '%';
+    const clip = $('#tlQueue');
+    if (clip) clip.style.clipPath = `inset(0 ${(1 - k) * 100}% 0 0)`;
+    $$('#flowTl .tl-head').forEach((h) => { h.style.left = (k * 100) + '%'; });
+    const clock = $('#flowClock');
+    if (clock) clock.textContent = Math.round(Math.min(t, d.total)) + ' ms';
   }
 
   function flowStats() {
@@ -99,7 +143,13 @@
   }
 
   function flowStop() {
-    if (flowTimer) { clearInterval(flowTimer); flowTimer = null; }
+    if (flowRaf) { cancelAnimationFrame(flowRaf); flowRaf = 0; }
+  }
+
+  /* 回到 t=0 的初始态（还没放请求） */
+  function flowReset() {
+    flowStop();
+    flowRenderAt(0);
   }
 
   function flowSet(mode, animate) {
@@ -108,27 +158,32 @@
     $$('#flowTabs button').forEach((b) => b.classList.toggle('is-on', b.dataset.m === mode));
     flowBuild();
     flowStats();
+    const d = flowData(flowMode);
     if (animate && !reduced) {
+      // 按真实时间插值：480ms 的模拟时长放慢到约 4 秒，人才看得清差别
+      const t0 = performance.now();
       flowT = 0;
       flowRenderAt(0);
-      flowTimer = setInterval(() => {
-        flowT += 80;
-        const d = flowData(flowMode);
-        if (flowT >= d.total + 40) {
+      const step = (now) => {
+        flowT = Math.max(0, (now - t0) * FLOW.speed);
+        if (flowT >= d.total) {
           flowRenderAt(d.total + 1);
           flowStop();
-        } else {
-          flowRenderAt(flowT);
+          return;
         }
-      }, 20);
+        flowRenderAt(flowT);
+        flowRaf = requestAnimationFrame(step);
+      };
+      flowRaf = requestAnimationFrame(step);
     } else {
-      flowRenderAt(flowData(flowMode).total + 1);
+      flowRenderAt(d.total + 1);
     }
   }
 
-  $$('#flowTabs button').forEach((b) => b.addEventListener('click', () => flowSet(b.dataset.m, false)));
+  // 切模式即重放：同步 / 异步的差别必须在点击的那一刻就看得见
+  $$('#flowTabs button').forEach((b) => b.addEventListener('click', () => flowSet(b.dataset.m, true)));
   $('#flowRun').addEventListener('click', () => flowSet(flowMode, true));
-  $('#flowReset').addEventListener('click', () => flowSet(flowMode, false));
+  $('#flowReset').addEventListener('click', flowReset);
   flowSet('sync', false);
 
   /* ── §02 异步批量入账 ─────────────────────────────── */
@@ -277,8 +332,8 @@
     $('#poDbBar').style.width = on ? '2%' : '100%';
     $('#poRedisBar').style.width = on ? '100%' : '0%';
     $('#poNote').textContent = on
-      ? '用 Redis 映射表：每个分局、每台 POS 在 17:00 直接从 Redis 读当天记录；数据库只承接白天的逐笔写入，不接日终读峰。'
-      : '不用缓存：每个分局、每台 POS 都去数据库读当天流水，17:00 的读峰会冲击所有商户的正常支付。';
+      ? '用 Redis 映射表：每台 POS 在日终时随时从 Redis 读当前记录，打印和汇总都走缓存；数据库只承接白天的逐笔写入，不接 17:00 的读峰。'
+      : '不用缓存：上万个分局 17:00 同时做日终，每台 POS 都要读自己当天完成的所有支付处理记录，还要按金融机构汇总——全部落到数据库，瞬间压垮资源，并严重冲击其他商户的正常支付。';
   }
   $$('#poMode button').forEach((b) => b.addEventListener('click', () => { poMode = b.dataset.p; poRender(); }));
   poRender();

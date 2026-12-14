@@ -66,7 +66,7 @@
         <button class="btn" id="flowRun">放 12 笔请求</button>
         <button class="btn ghost" id="flowReset">重置</button>
       </div>
-      <div class="flow-note" id="flowNote">同步模式：4 个受理窗口，每笔从头处理到尾，耗时 120ms；入口在 480ms 后才清空。</div>
+      <div class="flow-note" id="flowNote">同步模式：3 个受理窗口，每笔从头处理到尾，耗时 120ms；入口在 480ms 后才清空。</div>
     </div>
 
     <div class="flow-read">
@@ -76,6 +76,7 @@
         <div class="fs"><span>内部积压峰值</span><b id="flowQueue">—</b></div>
         <div class="fs hot"><span>完成总时长</span><b id="flowTotal">—</b></div>
       </div>
+      <div class="flow-tl" id="flowTl"></div>
       <div class="flow-track" id="flowTrack"></div>
       <div class="flow-legend mono">
         <span><i class="l1"></i>等待</span>
@@ -83,6 +84,7 @@
         <span><i class="l3"></i>处理中</span>
         <span><i class="l4"></i>完成</span>
       </div>
+      <div class="flow-hint mono">点上面两个模式按钮会自动重放；「入口占用」条越长 = 入口被拖得越久。</div>
     </div>
   </div>
 
@@ -178,7 +180,7 @@
   <div class="sec-head">
     <span class="sec-no mono">§ 04</span>
     <h2>两条红线：缓存不是仓库，日终不砸数据库</h2>
-    <p class="sec-lead">缓存不是持久化存储，只是持久数据集的子集副本。把支付请求只存在 Redis，Redis 一坏，请求就丢了，无法恢复；正确做法是收到请求先发消息队列，Redis 只放副本。另一个正解是邮局日终：上万个分局 17:00 同时查当天流水，让它们读 Redis 映射表，而不是同时砸数据库。</p>
+    <p class="sec-lead">缓存不是持久化存储，只是持久数据集的子集副本。把支付请求只存在 Redis，Redis 一坏，请求就丢了，无法恢复；正确做法是收到请求先发消息队列，Redis 只放副本。另一个正解是邮局日终：日终操作就是结束一天营业后，商户对当天所有交易做汇总和盘点；支付机构要在每天下午 5:00 同时应对上万个邮政分局的日终操作——打印每台 POS 当天完成的所有支付处理记录、再按金融机构汇总。让这些读走 Redis 映射表，而不是同时砸数据库。</p>
   </div>
 
   <div class="red-grid" data-audit-group>
@@ -205,7 +207,7 @@
 
     <div class="po-lab">
       <div class="po-top">
-        <div class="po-clock"><b>17:00</b><span>上万个邮政分局 · 同时日终</span></div>
+        <div class="po-clock"><b>17:00</b><span>上万个邮政分局 · 同时做日终操作</span></div>
         <span class="po-k mono">RED LINE 02 / DAY-END READS</span>
       </div>
       <div class="seg" id="poMode"><button data-p="off" class="is-on">不用缓存</button><button data-p="on">Redis 映射表</button></div>
@@ -213,7 +215,7 @@
         <div class="pobar-row"><span>数据库读</span><div class="pobar"><i id="poDbBar"></i></div><b id="poDbT">—</b></div>
         <div class="pobar-row"><span>Redis 读</span><div class="pobar"><i class="gold" id="poRedisBar"></i></div><b id="poRedisT">—</b></div>
       </div>
-      <p class="po-note" id="poNote">不用缓存：每个分局、每台 POS 都去数据库读当天流水，17:00 的读峰会冲击所有商户的正常支付。</p>
+      <p class="po-note" id="poNote">不用缓存：上万个分局 17:00 同时做日终，每台 POS 都要读自己当天完成的所有支付处理记录，还要按金融机构汇总——全部落到数据库，瞬间压垮资源，并严重冲击其他商户的正常支付。</p>
     </div>
   </div>
 

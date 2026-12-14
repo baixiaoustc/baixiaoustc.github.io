@@ -1453,6 +1453,22 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; background: v
 .flow-legend .l2 { background: rgba(200, 164, 92, .18); border-color: var(--gold-dim); }
 .flow-legend .l3 { background: rgba(233, 238, 242, .16); border-color: var(--line-hard); }
 .flow-legend .l4 { background: rgba(111, 169, 139, .18); border-color: rgba(111, 169, 139, .55); }
+.flow-hint { font-size: 9px; letter-spacing: .04em; color: var(--dimmer); line-height: 1.6; }
+
+/* 时间轴：入口占用 + 队列积压（两种模式停在终态也一眼不同） */
+.flow-tl { border: 1px solid var(--line); background: rgba(8, 21, 31, .5); padding: 12px 16px 9px; display: flex; flex-direction: column; gap: 7px; }
+.tl-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 9px; letter-spacing: .1em; color: var(--dimmer); }
+.tl-top b { font-weight: 500; color: var(--gold); letter-spacing: .04em; }
+.tl-row { display: grid; grid-template-columns: 60px 1fr 74px; align-items: center; gap: 10px; }
+.tl-k { font-size: 9px; letter-spacing: .02em; color: var(--dim); white-space: nowrap; }
+.tl-v { font-size: 9px; font-weight: 500; color: var(--dim); text-align: right; white-space: nowrap; }
+.tl-plot { position: relative; height: 16px; background: var(--line-soft); overflow: hidden; }
+.tl-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(200, 164, 92, .26); border-right: 1px solid var(--gold); }
+.tl-clip { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.tl-clip svg { display: block; width: 100%; height: 100%; }
+.tl-clip path { fill: rgba(143, 162, 178, .3); stroke: var(--line-hard); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.tl-head { position: absolute; top: 0; bottom: 0; left: 0; width: 1px; background: var(--text); opacity: .6; transform: translateX(-1px); }
+.tl-axis { display: flex; justify-content: space-between; font-size: 8px; color: var(--dimmer); padding: 0 84px 0 70px; }
 
 /* ── §02 批量装车 ──────────────────────────────────────── */
 .batch-lab { display: grid; grid-template-columns: 300px 1fr; gap: 24px; }
