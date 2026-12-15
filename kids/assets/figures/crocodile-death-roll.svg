@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="三段图解：① 鳄鱼的圆锥形牙只能上下开合夹住猎物，嚼不碎；② 它把四条腿收起来，尾巴和躯干的肌肉一起发力，绕身体长轴快速打转；③ 鳄鱼咬着的那头在转、猎物另一头不转，肉就像拧毛巾一样被拧断。底部说明：水里浮力托着身体更省力；现生鳄类几乎都会死亡翻滚，只有居维叶矮凯门鳄例外">
+  <rect width="640" height="400" rx="24" fill="#FFFDF7"/>
+  <text x="320" y="44" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="22" font-weight="700" fill="#2F3542">鳄鱼为什么要「死亡翻滚」？</text>
+  <text x="320" y="68" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="13" fill="#8A8F98">不是耍狠：它没有能嚼碎的牙，只能靠「拧」把肉撕下来</text>
+
+  <!-- ① 咬住 -->
+  <rect x="24" y="90" width="170" height="176" rx="16" fill="#F1F8FC" stroke="#7FBBD8" stroke-width="2.5"/>
+  <text x="109" y="116" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="13" fill="#3D7E96">圆锥形的牙</text>
+  <ellipse cx="162" cy="175" rx="26" ry="17" fill="#C96B5A" stroke="#9B4A3C" stroke-width="2.5"/>
+  <rect x="44" y="142" width="104" height="20" rx="9" fill="#8DB88A" stroke="#4F7A4B" stroke-width="2.5"/>
+  <circle cx="56" cy="140" r="7" fill="#8DB88A" stroke="#4F7A4B" stroke-width="2.5"/>
+  <circle cx="57" cy="140" r="3" fill="#2F3542"/>
+  <rect x="44" y="188" width="104" height="18" rx="9" fill="#8DB88A" stroke="#4F7A4B" stroke-width="2.5"/>
+  <g fill="#FFFFFF" stroke="#4F7A4B" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M72 162 l6 11 l6 -11 z"/>
+    <path d="M92 162 l6 11 l6 -11 z"/>
+    <path d="M112 162 l6 11 l6 -11 z"/>
+    <path d="M132 162 l6 11 l6 -11 z"/>
+    <path d="M72 188 l6 -11 l6 11 z"/>
+    <path d="M92 188 l6 -11 l6 11 z"/>
+    <path d="M112 188 l6 -11 l6 11 z"/>
+    <path d="M132 188 l6 -11 l6 11 z"/>
+  </g>
+
+  <!-- ② 收腿 + 绕长轴打转 -->
+  <rect x="235" y="90" width="170" height="176" rx="16" fill="#FDF3F3" stroke="#E39A9A" stroke-width="2.5"/>
+  <text x="320" y="116" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="13" fill="#9B5A5A">腿收起来</text>
+  <ellipse cx="320" cy="176" rx="20" ry="42" fill="none" stroke="#D08A8A" stroke-width="2.5"/>
+  <path d="M366 163 L404 176 L366 189 Z" fill="#8DB88A" stroke="#4F7A4B" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="246" y="160" width="34" height="32" rx="10" fill="#8DB88A" stroke="#4F7A4B" stroke-width="2.5"/>
+  <rect x="272" y="162" width="96" height="28" rx="12" fill="#8DB88A" stroke="#4F7A4B" stroke-width="2.5"/>
+  <g fill="#A9CDA6" stroke="#4F7A4B" stroke-width="2">
+    <rect x="282" y="153" width="20" height="10" rx="5"/>
+    <rect x="336" y="153" width="20" height="10" rx="5"/>
+    <rect x="282" y="189" width="20" height="10" rx="5"/>
+    <rect x="336" y="189" width="20" height="10" rx="5"/>
+  </g>
+  <path d="M320 134 A20 42 0 0 1 320 218" fill="none" stroke="#D08A8A" stroke-width="2.5"/>
+  <path d="M327 134 l-11 -5 l0 10 z" fill="#D08A8A"/>
+  <path d="M313 218 l11 -5 l0 10 z" fill="#D08A8A"/>
+  <text x="320" y="250" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="12.5" fill="#6B7280">尾巴发力</text>
+
+  <!-- ③ 一边转、一边不转 -->
+  <rect x="446" y="90" width="170" height="176" rx="16" fill="#F2F8EE" stroke="#9CC08C" stroke-width="2.5"/>
+  <text x="490" y="118" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="14" font-weight="700" fill="#A85A5A">转</text>
+  <text x="566" y="118" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="14" font-weight="700" fill="#6B7280">不转</text>
+  <rect x="468" y="146" width="44" height="56" rx="8" fill="#C96B5A" stroke="#9B4A3C" stroke-width="2.5"/>
+  <rect x="524" y="146" width="44" height="56" rx="8" fill="#C96B5A" stroke="#9B4A3C" stroke-width="2.5"/>
+  <path d="M518 146 l-5 9 l10 9 l-10 9 l10 9 l-10 9 l5 9" fill="none" stroke="#F2F8EE" stroke-width="6" stroke-linejoin="round"/>
+  <g fill="#8DB88A" stroke="#4F7A4B" stroke-width="2">
+    <rect x="456" y="158" width="16" height="10" rx="4"/>
+    <rect x="456" y="180" width="16" height="10" rx="4"/>
+  </g>
+  <path d="M474 138 q14 -10 28 0" fill="none" stroke="#D08A8A" stroke-width="2.5"/>
+  <path d="M502 138 l-10 -4 l3 9 z" fill="#D08A8A"/>
+  <text x="531" y="250" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="12.5" fill="#6B7280">被拧断</text>
+
+  <!-- 分段说明 -->
+  <text x="109" y="288" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="14" font-weight="700" fill="#3D7E96">① 咬住：夹住不松口</text>
+  <text x="109" y="308" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="13" fill="#6B7280">上下开合，嚼不碎</text>
+
+  <text x="320" y="288" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="14" font-weight="700" fill="#A85A5A">② 绕身体长轴打转</text>
+  <text x="320" y="308" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="13" fill="#6B7280">腿贴身，尾巴和躯干一起拧</text>
+
+  <text x="531" y="288" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="14" font-weight="700" fill="#5F8046">③ 鳄鱼转，猎物不转</text>
+  <text x="531" y="308" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="13" fill="#6B7280">拧断：像拧毛巾一样撕开</text>
+
+  <line x1="60" y1="330" x2="580" y2="330" stroke="#E6E1D6" stroke-width="2"/>
+  <text x="320" y="354" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="14.5" fill="#6B7280">水里更省力：浮力托住身体，摩擦小</text>
+  <text x="320" y="376" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="14.5" fill="#6B7280">现生鳄类几乎都会，只有居维叶矮凯门鳄例外</text>
+</svg>

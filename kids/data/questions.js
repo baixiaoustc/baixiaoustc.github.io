@@ -92,6 +92,39 @@ window.KQ = {
   ],
   "questions": [
     {
+      "id": "crocodile-death-roll",
+      "date": "2026-12-15",
+      "kid": "yumi",
+      "age": 9,
+      "question": "鳄鱼的死亡翻滚是什么？",
+      "subject": "nature",
+      "secondary": "life",
+      "depth": 1,
+      "figure": "assets/figures/crocodile-death-roll.svg",
+      "figureEn": "assets/figures/en/crocodile-death-roll.svg",
+      "figureAlt": "三段图解：① 鳄鱼的圆锥形牙只能上下开合，夹住猎物却嚼不碎；② 它把四条腿收起来贴身，尾巴和躯干的肌肉一起发力，绕身体长轴快速打转；③ 鳄鱼咬着的那头在转、猎物的另一头不转，肉就像拧毛巾一样被拧断。底部说明：水里浮力托着身体更省力；现生鳄类几乎都会死亡翻滚，只有居维叶矮凯门鳄例外",
+      "oneLine": "「死亡翻滚」是鳄鱼咬住猎物后，把四条腿收起来、绕着自己身体的长轴快速打转，靠「拧」把猎物的肉撕下来，或者把猎物拖进水里。因为鳄鱼的牙只会夹住、不会嚼。",
+      "points": [
+        "先说前提：鳄鱼不能嚼。它的牙全是圆锥形，上下颌只能上下开合、不能左右磨，所以只会「咬住」，不会「嚼碎」——小猎物整只吞下去，大猎物就得想办法撕开。死亡翻滚就是它的「撕」法：咬住一块肉，四条腿收起来贴身，尾巴和躯干的肌肉一起发力，整个身体绕着长轴打转，像拧毛巾一样。猎物的身体跟不上转，就在牙咬住的地方被拧断、撕下来。在水里更省力，因为浮力托住了身体、摩擦小，所以鳄鱼多半在水里翻滚。",
+        "为什么要「拧」而不是「拉」？牙死死夹住一头，猎物的另一头因为惯性跟不上，两边一相对转动，力就集中在被咬住的那一小块上；单纯往外拉，力会分散到整块肉上，反而拉不动。所以咬合力只负责「不松口」（湾鳄实测咬合力约 1.6 万牛顿，相当于三千七百多磅），真正把肉撕开的，是翻滚产生的扭转力。",
+        "死亡翻滚不只用来吃饭，还是鳄鱼的「逃生术」：被绳子套住、被别的动物咬住尾巴时，它会猛打转挣脱；它也会咬着猎物翻滚，把猎物拖进水里呛水。科学家在佛罗里达州的一家鳄鱼农场里，用带阻力的诱饵和捕鳄杆引它们翻，测了 25 种现生鳄类，结果除了居维叶矮凯门鳄，其余全都会死亡翻滚——连以前被认为「嘴太细、不会翻」的种类也会。"
+      ],
+      "followUp": "如果猎物跟着鳄鱼一起转，还会被撕开吗？",
+      "source": "2026-12-15 玉米",
+      "en": {
+        "question": "What is a crocodile's death roll?",
+        "oneLine": "A death roll is when a crocodile bites its prey, tucks its legs in and spins fast around its body's long axis, twisting the meat off or dragging the prey underwater. Its teeth can only grip — they cannot chew.",
+        "points": [
+          "Start with the premise: a crocodile cannot chew. All of its teeth are cone-shaped, and its jaws only open and close — they cannot grind side to side. So it can grip but not chew: small prey is swallowed whole, and big prey has to be torn apart somehow. The death roll is how it tears: it bites a chunk, tucks its four legs in against its body, and its tail and trunk muscles fire together to spin the whole body around its long axis, like wringing a towel. The prey's body cannot keep up with the spin, so the meat is twisted off right where the teeth hold it. It is easier in water, because buoyancy carries the body and friction is lower — which is why crocodiles mostly roll in water.",
+          "Why twist instead of pull? The teeth clamp one end, and the other end of the prey cannot follow because of inertia, so the force concentrates on the small piece being bitten. Pulling straight out spreads the force over the whole chunk and it will not budge. So bite force only has to keep the jaws shut (a saltwater crocodile's measured bite force is about 16,000 newtons, roughly 3,700 pounds), while the tearing is done by the twisting force of the roll.",
+          "The death roll is not only for eating — it is also the crocodile's escape trick: when it is caught in a rope or another animal grabs its tail, it spins hard to break free; and it rolls with prey in its jaws to drag it underwater. Scientists at an alligator farm in Florida prompted the behaviour with bait that resisted and with a catch pole, testing 25 living crocodylian species. All of them death-rolled except Cuvier's dwarf caiman — including the slender-snouted species that were once thought unable to do it."
+        ],
+        "followUp": "If the prey spun along with the crocodile, would it still get torn apart?",
+        "figureAlt": "Three panels: (1) the crocodile's cone-shaped teeth only open and close, so it can grip prey but cannot chew; (2) it tucks its legs in and its tail and trunk muscles fire together, rolling fast around its body's long axis; (3) the end the crocodile holds spins while the other end of the prey does not, so the meat is torn off like a twisted towel. Bottom note: buoyancy makes it easier in water, and nearly all living crocodylians death-roll — all except Cuvier's dwarf caiman."
+      },
+      "time": "08:11:50"
+    },
+    {
       "id": "sneeze-eyes-closed",
       "date": "2026-12-11",
       "kid": "taozi",

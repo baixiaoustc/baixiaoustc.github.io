@@ -1,5 +1,26 @@
 {
  "_README": "图解英文翻译。键是 assets/figures 下的文件名，text 里是「原文 → 英文」逐条替换；aria 是整张图的无障碍描述。跑 node tools/build-figures-en.mjs 生成 assets/figures/en/*.svg。",
+ "crocodile-death-roll.svg": {
+  "aria": "Three panels: (1) the crocodile's cone-shaped teeth only open and close, so it can grip prey but cannot chew; (2) it tucks its legs in and its tail and trunk muscles fire together, rolling fast around its body's long axis; (3) the end the crocodile holds spins while the other end of the prey does not, so the meat is torn off like a twisted towel. Bottom note: buoyancy makes it easier in water, and nearly all living crocodylians death-roll — all except Cuvier's dwarf caiman.",
+  "text": {
+   "鳄鱼为什么要「死亡翻滚」？": "Why do crocodiles \"death roll\"?",
+   "不是耍狠：它没有能嚼碎的牙，只能靠「拧」把肉撕下来": "Not out of cruelty: its teeth can't chew, so it twists the meat off",
+   "圆锥形的牙": "Cone-shaped teeth",
+   "腿收起来": "Legs tucked in",
+   "尾巴发力": "Tail powers it",
+   "转": "spin",
+   "不转": "no spin",
+   "被拧断": "torn off",
+   "① 咬住：夹住不松口": "① Bite: hold on tight",
+   "上下开合，嚼不碎": "Opens and closes — can't chew",
+   "② 绕身体长轴打转": "② Roll around the body's long axis",
+   "腿贴身，尾巴和躯干一起拧": "Legs in, tail and trunk twist together",
+   "③ 鳄鱼转，猎物不转": "③ Croc spins, prey doesn't",
+   "拧断：像拧毛巾一样撕开": "Torn like a twisted towel",
+   "水里更省力：浮力托住身体，摩擦小": "Easier in water: buoyancy carries the body, less friction",
+   "现生鳄类几乎都会，只有居维叶矮凯门鳄例外": "Nearly all living crocodylians do it — except Cuvier's dwarf caiman"
+  }
+ },
  "calculator.svg": {
   "aria": "How a calculator works: a key connects a wire, the chip runs a program, the screen shows digits with seven little bars",
   "text": {
