@@ -92,6 +92,39 @@ window.KQ = {
   ],
   "questions": [
     {
+      "id": "marmot-vs-mole",
+      "date": "2026-12-18",
+      "kid": "yumi",
+      "age": 9,
+      "question": "土拨鼠和鼹鼠有什么区别？",
+      "subject": "nature",
+      "secondary": "life",
+      "depth": 1,
+      "figure": "assets/figures/marmot-vs-mole.svg",
+      "figureEn": "assets/figures/en/marmot-vs-mole.svg",
+      "figureAlt": "左右两栏对比图。左栏「土拨鼠（旱獭）」：草地上站着一只胖胖的土拨鼠，眼睛大、露出橙黄色门牙，旁边是洞口和一只探头的小土拨鼠，标注「大眼睛」「大门牙」；下方三行说明：住在地面上草地上的洞全家一起住、吃草和根茎门牙像凿子终生长、大眼睛胖身子站直放哨冬天冬眠。右栏「鼹鼠」：地面下的隧道里一只深灰色鼹鼠，标注「小眼睛」「铲子手」，地面上有鼹丘，隧道里有一条蚯蚓；下方三行说明：住在地下隧道既是路也是渔网、吃蚯蚓和虫子用尖牙、小眼睛铲子手掌外翻好挖土。底部两行：土拨鼠是松鼠的亲戚（啮齿目），鼹鼠的亲戚是刺猬和鼩鼱；野生旱獭可能带鼠疫，不摸、不喂、不吃",
+      "oneLine": "土拨鼠（正式名字叫旱獭）是松鼠的亲戚：住在地面上、吃草、眼睛大、站直放哨、冬天冬眠。鼹鼠的亲戚是刺猬和鼩鼱：住在地下、吃蚯蚓、眼睛小到几乎看不见、前掌像两把铲子。两者都会挖洞，但土拨鼠挖的是「家」，鼹鼠挖的是「路和渔网」。",
+      "points": [
+        "先把名字对上号，因为「土拨鼠」和「鼹鼠」都不是正式学名。① 土拨鼠：中国野外正式叫「旱獭」（最常见的是喜马拉雅旱獭），属于啮齿目松鼠科——它是松鼠的亲戚，而且是松鼠科里体型最大的一类，成年 3–7 千克。宠物店和短视频里的「土拨鼠」常常是草原犬鼠（prairie dog），也是松鼠科；美国每年 2 月 2 日「土拨鼠日」出洞看影子预测春天的那只叫美洲旱獭（groundhog）。② 鼹鼠：属于鼹科，是「吃虫的那一支」（现在叫真盲缺目），它的亲戚是刺猬和鼩鼱，不是老鼠——所以严格说它不算「鼠」。体型差三五十倍：鼹鼠只有 60–120 克，一只手就能托住。",
+        "① 住：土拨鼠在地上打洞，草原或高山草甸上的洞里有卧室、有厕所，还有好几个逃生口，一个家族一起住；鼹鼠几乎不上地面，它挖的是一整套隧道——隧道既是它的路，也是它的「渔网」：它来回巡逻，蚯蚓和虫子掉进隧道就被吃掉；挖出来的土推到地面上，就是草坪上一个个小土包（鼹丘）。② 吃：土拨鼠吃草和根茎，门牙像凿子、终生都在长，要靠啃东西磨短；鼹鼠吃荤，尖牙咬蚯蚓和幼虫，一天能吃掉和自己差不多重的蚯蚓。③ 长相：土拨鼠眼睛大、耳朵看得见，胖到要冬眠半年；鼹鼠眼睛小到几乎看不见（有的种类眼睛被毛盖住），耳朵也藏起来了，但鼻子极灵；前掌又宽又大、手掌外翻，像两把铲子，腕部还多一块「镰状骨」当第六根手指，把手掌撑得更宽；毛是「天鹅绒」质地，没有固定方向，倒着钻也不会卡住。",
+        "① 行为：土拨鼠家族群居、白天活动，会有一只站直当「哨兵」，发现天敌就发出短促的口哨声报警；夏天拼命吃胖，冬天把洞口封上，缩在洞里冬眠五到六个月（体温降到接近 0℃，心跳从每分钟一百多次降到几次）。鼹鼠基本独来独往，全年无休不冬眠，冬天跟着蚯蚓往深土里走。② 一条要记住的安全常识：野生旱獭是鼠疫的主要宿主，身上还带蜱虫——看到它不摸、不喂、不吃。1910—1911 年东北那场鼠疫，就是有人捕旱獭取皮、吃肉、贩运皮毛，把鼠疫沿着铁路一路带开的，最后死了六万多人。③ 顺手纠一个常见的错：中国野外看到的「瞎老鼠」「地羊」，其实是鼢鼠——它长得像鼹鼠，却是啮齿目、吃植物根茎，和鼹鼠不是一家。"
+      ],
+      "followUp": "如果把鼹鼠放到草地上、把土拨鼠放到地下隧道里，它们会怎样？",
+      "source": "2026-12-18 玉米",
+      "en": {
+        "question": "What is the difference between a marmot and a mole?",
+        "oneLine": "A marmot is a squirrel relative: it lives above ground, eats grass, has big eyes, stands up as a lookout and hibernates in winter. A mole's relatives are hedgehogs and shrews: it lives underground, eats earthworms, has eyes so tiny it can barely see, and its front paws are like two shovels. Both dig, but the marmot digs a home while the mole digs roads and a fishing net.",
+        "points": [
+          "Start by sorting out the names, because neither \"土拨鼠\" nor \"鼹鼠\" is a proper scientific name. (1) The marmot: in China the proper name is 旱獭 (the Himalayan marmot is the commonest), and it belongs to the squirrel family, Sciuridae, in the rodent order — so it is a cousin of squirrels, and in fact one of the largest squirrels, weighing 3 to 7 kilograms as an adult. The \"土拨鼠\" sold in pet shops and shown in short videos is often a prairie dog, which is also a squirrel; and the animal that comes out of its burrow to look for its shadow on 2 February, Groundhog Day in the United States, is the American groundhog. (2) The mole: it belongs to the mole family, Talpidae, in the insect-eating branch of the mammals (now called Eulipotyphla), so its relatives are hedgehogs and shrews, not rats — strictly speaking it is not a \"mouse\" at all. The size gap is thirty- to fifty-fold: a mole weighs only 60 to 120 grams, small enough to sit in one hand.",
+          "(1) Where they live: the marmot digs into the ground — its burrow in a meadow or alpine grassland has a bedroom, a latrine and several escape holes, and a whole family lives together. The mole hardly ever comes to the surface. It digs a whole network of tunnels, and those tunnels are both its roads and its fishing net: it patrols them, and earthworms and grubs that fall in get eaten. The soil it pushes out becomes the little mounds you see on a lawn — molehills. (2) What they eat: the marmot eats grass and roots, and its incisors are like chisels that never stop growing, so it has to gnaw to keep them short. The mole eats meat: sharp teeth for biting earthworms and larvae, and it can eat close to its own body weight in worms in a day. (3) What they look like: the marmot has big eyes and visible ears, and gets fat enough to hibernate for half a year. The mole's eyes are so small it can barely see (in some species they are covered by fur), and its ears are hidden too, but its nose is extremely sensitive. Its front paws are broad and wide with the palms turned outward, like two shovels, and it has an extra wrist bone — the falciform bone — acting as a sixth finger that widens the palm. Its fur is velvety, with no fixed direction, so it never snags when the mole backs up through a tunnel.",
+          "(1) Behaviour: marmots live in family groups and are active by day. One stands upright as a sentinel and gives a sharp whistle when a predator shows up. In summer they eat themselves fat, and in winter they plug the burrow entrance and hibernate for five to six months, with body temperature dropping to near 0 °C and the heart rate falling from over a hundred beats a minute to just a few. Moles are mostly solitary, do not hibernate, and keep working all year, following the earthworms deeper into the soil in winter. (2) One safety rule worth remembering: wild marmots are the main reservoir of plague and they carry ticks as well — so do not touch, feed or eat them. The plague outbreak in north-east China in 1910–1911 started because people hunted marmots for their fur, ate the meat and shipped the pelts, spreading the disease along the railways; more than sixty thousand people died. (3) A common mix-up to fix: the \"blind mouse\" or \"ground sheep\" you see in the Chinese countryside is actually a zokor — it looks like a mole, but it is a rodent that eats plant roots, so it is not in the mole's family at all."
+        ],
+        "followUp": "What would happen if you put a mole on a meadow and a marmot down in a tunnel?",
+        "figureAlt": "Two panels side by side. Left, the marmot: a plump marmot stands upright on a meadow with big eyes and orange-yellow incisors showing, next to a burrow opening with a small marmot peeking out; labelled big eyes and big incisors. Three lines below: it lives above ground in family burrows in the meadow; it eats grass and roots and its chisel teeth never stop growing; big eyes and a fat body let it stand up as a lookout and hibernate in winter. Right, the mole: a dark grey mole in a tunnel under the ground, labelled tiny eyes and shovel hands, with a molehill on the surface and an earthworm in the tunnel. Three lines below: it lives underground and its tunnels are both its roads and its fishing net; it eats worms and grubs with sharp teeth rather than roots; tiny eyes and shovel hands with palms turned outward for digging. Bottom: a marmot is a rodent (squirrel family) while a mole is a cousin of hedgehogs and shrews; wild marmots can carry plague, so do not touch, feed or eat them."
+      },
+      "time": "08:10:09"
+    },
+    {
       "id": "crocodile-death-roll",
       "date": "2026-12-15",
       "kid": "yumi",

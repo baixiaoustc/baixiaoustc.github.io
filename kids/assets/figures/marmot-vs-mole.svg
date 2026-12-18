@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="左右两栏对比图。左栏「土拨鼠（旱獭）」：草地上站着一只胖胖的土拨鼠，眼睛大、露出橙黄色门牙，旁边是洞口和一只探头的小土拨鼠，标注「大眼睛」「大门牙」；下方三行说明：住在地面上全家一起住、吃草和根茎门牙像凿子、大眼睛胖身子站直放哨冬天冬眠。右栏「鼹鼠」：地面下的隧道里一只深灰色鼹鼠，标注「小眼睛」「铲子手」，地面上有个鼹丘，隧道里有条蚯蚓；下方三行说明：住在地下隧道既是路也是渔网、吃蚯蚓和虫子尖牙、小眼睛铲子手掌外翻好挖土。底部两行：土拨鼠是松鼠的亲戚（啮齿目），鼹鼠的亲戚是刺猬和鼩鼱；野生旱獭可能带鼠疫，不摸、不喂、不吃">
+  <rect width="640" height="400" rx="24" fill="#FFFDF7"/>
+  <text x="320" y="44" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="22" font-weight="700" fill="#2F3542">土拨鼠和鼹鼠有什么不一样？</text>
+  <text x="320" y="68" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="13" fill="#8A8F98">一个在地上吃草放哨，一个在地下吃虫巡逻</text>
+
+  <!-- ===== 左：土拨鼠（地面） ===== -->
+  <rect x="24" y="86" width="286" height="232" rx="16" fill="#F2F8EE" stroke="#9CC08C" stroke-width="2.5"/>
+  <text x="167" y="110" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="15" font-weight="700" fill="#5F8046">土拨鼠（旱獭）</text>
+
+  <!-- 草地 -->
+  <rect x="40" y="212" width="254" height="24" rx="8" fill="#E3D3B3" stroke="#C9B48D" stroke-width="2"/>
+  <g fill="#8DB88A" stroke="#5F8046" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M56 212 l5 -13 l5 13 z"/>
+    <path d="M140 212 l5 -13 l5 13 z"/>
+    <path d="M162 212 l5 -11 l5 11 z"/>
+    <path d="M266 212 l5 -13 l5 13 z"/>
+  </g>
+
+  <!-- 洞口 + 探头的小土拨鼠 -->
+  <ellipse cx="96" cy="214" rx="25" ry="7" fill="#8A6F4D" stroke="#6B5338" stroke-width="2"/>
+  <circle cx="96" cy="204" r="12" fill="#C8A45C" stroke="#8A6F4D" stroke-width="2.5"/>
+  <circle cx="87" cy="195" r="4.5" fill="#C8A45C" stroke="#8A6F4D" stroke-width="2"/>
+  <circle cx="101" cy="202" r="2.6" fill="#2F3542"/>
+  <circle cx="106" cy="206" r="1.8" fill="#2F3542"/>
+
+  <!-- 站直的土拨鼠 -->
+  <ellipse cx="178" cy="206" rx="13" ry="6" fill="#B8945A" stroke="#8A6F4D" stroke-width="2"/>
+  <ellipse cx="206" cy="190" rx="26" ry="30" fill="#C8A45C" stroke="#8A6F4D" stroke-width="2.5"/>
+  <ellipse cx="209" cy="194" rx="14" ry="20" fill="#E2CFA0"/>
+  <circle cx="208" cy="148" r="21" fill="#C8A45C" stroke="#8A6F4D" stroke-width="2.5"/>
+  <circle cx="191" cy="131" r="6" fill="#C8A45C" stroke="#8A6F4D" stroke-width="2"/>
+  <circle cx="215" cy="144" r="5.5" fill="#2F3542"/>
+  <circle cx="216.6" cy="142.4" r="1.7" fill="#FFFFFF"/>
+  <circle cx="228" cy="151" r="3" fill="#2F3542"/>
+  <rect x="213" y="156" width="4.5" height="8" rx="1" fill="#E8A33D" stroke="#8A6F4D" stroke-width="1"/>
+  <rect x="218" y="156" width="4.5" height="8" rx="1" fill="#E8A33D" stroke="#8A6F4D" stroke-width="1"/>
+  <ellipse cx="215" cy="181" rx="9" ry="6" fill="#C8A45C" stroke="#8A6F4D" stroke-width="2"/>
+  <ellipse cx="203" cy="217" rx="12" ry="5" fill="#B8945A" stroke="#8A6F4D" stroke-width="2"/>
+
+  <!-- 标注 -->
+  <line x1="226" y1="139" x2="244" y2="134" stroke="#5F8046" stroke-width="1.5"/>
+  <text x="272" y="128" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="12.5" fill="#5F8046">大眼睛</text>
+  <line x1="224" y1="165" x2="242" y2="169" stroke="#5F8046" stroke-width="1.5"/>
+  <text x="272" y="178" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="12.5" fill="#5F8046">大门牙</text>
+
+  <text x="167" y="258" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="13.5" fill="#3F4551">住在地面上：草地上的洞，全家一起住</text>
+  <text x="167" y="278" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="13.5" fill="#3F4551">吃草和根茎：门牙像凿子，终生都在长</text>
+  <text x="167" y="298" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="13.5" fill="#3F4551">大眼睛、胖身子：站直放哨，冬天冬眠</text>
+
+  <!-- ===== 右：鼹鼠（地下） ===== -->
+  <rect x="330" y="86" width="286" height="232" rx="16" fill="#F6EFE2" stroke="#D2B48C" stroke-width="2.5"/>
+  <text x="473" y="110" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="15" font-weight="700" fill="#5A4630">鼹鼠</text>
+
+  <!-- 鼹丘 + 地表 -->
+  <ellipse cx="380" cy="139" rx="22" ry="11" fill="#C9B48D" stroke="#8A6F4D" stroke-width="2"/>
+  <text x="380" y="122" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="12.5" fill="#5A4630">鼹丘</text>
+  <rect x="346" y="140" width="254" height="10" rx="5" fill="#A9CDA6" stroke="#6E9A69" stroke-width="2"/>
+  <rect x="346" y="150" width="254" height="86" rx="10" fill="#E3D3B3" stroke="#C9B48D" stroke-width="2"/>
+
+  <!-- 竖井 + 隧道 -->
+  <rect x="372" y="150" width="16" height="36" fill="#FFFDF7" stroke="#B79C74" stroke-width="2"/>
+  <rect x="356" y="186" width="230" height="28" rx="14" fill="#FFFDF7" stroke="#B79C74" stroke-width="2"/>
+  <rect x="374" y="152" width="12" height="36" fill="#FFFDF7"/>
+
+  <!-- 鼹鼠 -->
+  <line x1="428" y1="200" x2="410" y2="197" stroke="#E9A99A" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="468" cy="200" rx="42" ry="12" fill="#6B7280" stroke="#3F4551" stroke-width="2.5"/>
+  <circle cx="508" cy="200" r="14" fill="#6B7280" stroke="#3F4551" stroke-width="2.5"/>
+  <path d="M520 194 L537 200 L520 206 Z" fill="#F0A5A0" stroke="#B5706B" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="515" cy="194" r="2" fill="#2F3542"/>
+  <ellipse cx="492" cy="209" rx="15" ry="6" fill="#E9A99A" stroke="#B5706B" stroke-width="2"/>
+  <g stroke="#8A6F4D" stroke-width="2" stroke-linecap="round">
+    <line x1="505" y1="205" x2="513" y2="203"/>
+    <line x1="507" y1="209" x2="515" y2="209"/>
+    <line x1="505" y1="213" x2="513" y2="215"/>
+  </g>
+
+  <!-- 蚯蚓 -->
+  <path d="M548 200 q7 -9 14 0 q7 9 14 0" fill="none" stroke="#D08A8A" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- 标注 -->
+  <line x1="519" y1="191" x2="536" y2="182" stroke="#5A4630" stroke-width="1.5"/>
+  <text x="558" y="176" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="12.5" fill="#5A4630">小眼睛</text>
+  <line x1="478" y1="212" x2="456" y2="216" stroke="#5A4630" stroke-width="1.5"/>
+  <text x="430" y="230" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="12.5" fill="#5A4630">铲子手</text>
+
+  <text x="473" y="258" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="13.5" fill="#3F4551">住在地下：隧道既是路，也是它的渔网</text>
+  <text x="473" y="278" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="13.5" fill="#3F4551">吃蚯蚓和虫子：尖牙，不啃草根</text>
+  <text x="473" y="298" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="13.5" fill="#3F4551">小眼睛、铲子手：手掌外翻好挖土</text>
+
+  <!-- 底部总结 -->
+  <line x1="60" y1="334" x2="580" y2="334" stroke="#E6E1D6" stroke-width="2"/>
+  <text x="320" y="356" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="14.5" fill="#6B7280">土拨鼠是松鼠的亲戚（啮齿目）；鼹鼠的亲戚是刺猬和鼩鼱</text>
+  <text x="320" y="378" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,sans-serif" font-size="14.5" fill="#A85A5A">野生旱獭可能带鼠疫：不摸、不喂、不吃</text>
+</svg>
