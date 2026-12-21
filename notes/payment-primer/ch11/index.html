@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>值班室的六本账：支付技术最佳实践｜一本书读懂支付 · 第 11 章</title>
+<meta name="description" content="《一本书读懂支付》第 11 章可视化笔记：ITIL、SLA 管理、容量管理、可用性的两种算法、变更管理七步、事件管理的限流熔断降级、故障管理与复盘沟通。">
+<meta name="theme-color" content="#0E2233">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230E2233'/%3E%3Cpath d='M16 6 L26 16 L16 26 L6 16 Z' fill='none' stroke='%23C8A45C' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23C8A45C'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/base.css">
+<link rel="stylesheet" href="assets/ch11.css">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-top mono"><span>STUDY NOTES · BOOK 01</span><span>CH.11 · BEST PRACTICE</span><span>2026-12-21</span></div>
+    <div class="hero-kicker mono">§ 11 / 支付技术最佳实践</div>
+    <h1 class="hero-title">值班室的六本账</h1>
+    <p class="hero-sub">SLA 定承诺，容量定水位，可用性定算法，变更是风险闸门，事件是警报，故障是复盘样本。<b>六件事都做，服务才可被证明。</b></p>
+    <div class="hero-rail nine">
+      <div class="hr hi"><b>01</b><i>ITIL</i><em>一条服务基线</em></div>
+      <div class="hr"><b>02</b><i>SLA</i><em>承诺要能兑现</em></div>
+      <div class="hr"><b>03</b><i>容量</i><em>P95 与 12 个月</em></div>
+      <div class="hr"><b>04</b><i>可用性</i><em>时间法 vs 面积法</em></div>
+      <div class="hr"><b>05</b><i>变更</i><em>七步关进笼子</em></div>
+      <div class="hr"><b>06</b><i>事件</i><em>限流 / 熔断 / 降级</em></div>
+      <div class="hr"><b>07</b><i>故障</i><em>先恢复，后复盘</em></div>
+      <div class="hr"><b>08</b><i>收口</i><em>六条铁律</em></div>
+      <div class="hr"><b>·</b><i>自测</i><em>四道题</em></div>
+    </div>
+    <div class="hero-stats four">
+      <div class="stat"><span>支付系统可用性</span><b>99.99<small>%</small></b><em>底线；优秀可到 99.999</em></div>
+      <div class="stat"><span>99.9% 的代价</span><b>43<small>分/月</small></b><em>时间法的停机额度</em></div>
+      <div class="stat"><span>人为失误占比</span><b>80<small>%</small></b><em>某机构故障构成</em></div>
+      <div class="stat"><span>故障恢复案例</span><b>30<small>分</small></b><em>发现到回滚完成</em></div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════ 01 ITIL ═══════════ -->
+<section id="s01" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 01</span>
+      <h2>ITIL：先有一条服务基线，才谈得上好坏</h2>
+      <p class="sec-lead">ITIL 不是一套软件，而是一套“服务怎么设计、怎么迁移、怎么运维”的行业基线。它的作用是拿同一把尺子量自己：哪里合规、哪里是短板、下一步先补哪块。本章只取其中六件事。</p>
+    </div>
+
+    <div class="lab itil-lab">
+      <div class="itil-phases" id="itilPhases">
+        <div class="ip"><b>01</b><span>服务策略</span><em>做什么服务、为谁做</em></div>
+        <div class="ip"><b>02</b><span>服务设计</b><em>SLA、容量、可用性</em></div>
+        <div class="ip"><b>03</b><span>服务迁移</span><em>变更怎么上线</em></div>
+        <div class="ip is-on"><b>04</b><span>服务运维</span><em>事件、故障、日常</em></div>
+        <div class="ip"><b>05</b><span>服务优化</span><em>复盘、改善、再设计</em></div>
+      </div>
+      <p class="lab-note">本章的六件事落在中间三段：<b>SLA / 容量 / 可用性</b>属于服务设计，<b>变更</b>属于服务迁移，<b>事件 / 故障</b>属于服务运维。</p>
+    </div>
+
+    <table class="ptbl">
+      <thead><tr><th>这六件事</th><th>回答的问题</th><th>没有它会怎样</th></tr></thead>
+      <tbody>
+        <tr><td>SLA</td><td>我们承诺了什么水平？</td><td>客户按自己的期待来验收，永远不达标</td></tr>
+        <tr><td>容量</td><td>现在的水位和 12 个月后的需求差多少？</td><td>大促前才发现扩容来不及</td></tr>
+        <tr><td>可用性</td><td>这一年到底可用了几成？</td><td>报表 99.9%，商户体感 95%</td></tr>
+        <tr><td>变更</td><td>这次动手，最坏会坏多大？</td><td>一个字符的改动酿成全站故障</td></tr>
+        <tr><td>事件</td><td>这条告警要不要叫人？</td><td>告警淹没人，真事故被漏掉</td></tr>
+        <tr><td>故障</td><td>怎么最快恢复、怎么不再犯？</td><td>恢复靠运气，复盘靠记忆</td></tr>
+      </tbody>
+    </table>
+
+    <div class="law"><span class="law-k mono">关键洞察</span><p>ITIL 的价值不在“多一套流程”，而在把口头约定变成<b>可测量、可审计</b>的基线。没有基线，所有“我们很稳”都是形容词。</p></div>
+  </div>
+</section>
+
+<!-- ═══════════ 02 SLA ═══════════ -->
+<section id="s02" class="sec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 02</span>
+      <h2>SLA：承诺要能被兑现，也要能被客户感知</h2>
+      <p class="sec-lead">SLA 是服务提供商和客户之间的书面协议，包含“服务的最初设计”和“服务的持续改善”。书里给了六条最佳实践，核心只有一句：按服务、按地区、按客户真实感受来定，而不是一张模板贴所有客户。</p>
+    </div>
+
+    <div class="six-grid">
+      <div class="sg"><b>01</b><h3>以服务为单位</b><p>每种服务单独定 SLA。入网服务的承诺可以是“收到案件后三个工作日内完成审查”。</p></div>
+      <div class="sg"><b>02</b><h3>因地制宜</h3><p>同一服务跨城市、跨国，送达能力不同：有的 8 小时，有的电子合同秒达，有的纸质件要一周。</p></div>
+      <div class="sg"><b>03</b><h3>与客户期望一致</h3><p>满足了 SLA 但客户不买账，就是条款写错了。中断发生在高峰期，和发生在后半夜，感受完全不同。</p></div>
+      <div class="sg"><b>04</b><h3>写清楚、可度量</h3><p>时间窗口、统计口径、例外情况都要写明，否则争议时各说各话。</p></div>
+      <div class="sg"><b>05</b><h3>随变更重审</h3><p>重大服务变更后，SLA 要重新审查和修改，保证仍然公平、可落地、切合实际。</p></div>
+      <div class="sg"><b>06</b><h3>持续改善</h3><p>SLA 不是签完就锁死；每季度回看达成率与客户反馈，下一版再收紧或放宽。</p></div>
+    </div>
+
+    <div class="lab sla-lab">
+      <div class="lab-head"><span class="lab-k mono">DEMO · 同一个 99.9%，两种命</span><span class="lab-hint mono" id="slaHint">拖动滑块</span></div>
+      <label class="ctl"><span>事故落在高峰期的比例</span><input type="range" id="slaPeak" min="0" max="100" step="5" value="0"><b id="slaPeakV">0%</b></label>
+      <div class="two-bars">
+        <div class="bar-row"><span class="mono">时间法</span><div class="bar"><i id="barTime" style="width:0%"></i></div><em id="vTime">0%</em></div>
+        <div class="bar-row"><span class="mono">受损面积法</span><div class="bar"><i id="barArea" class="gold" style="width:0%"></i></div><em id="vArea">0%</em></div>
+      </div>
+      <p class="lab-note" id="slaNote">两条算法都按“总停机 43.2 分钟/月”算。把事故全放到高峰期，时间法仍是 99.9%，受损面积法会掉到 99.4% 左右——这就是客户体感与报表的差距。</p>
+    </div>
+
+    <div class="law"><span class="law-k mono">关键洞察</span><p>SLA 写的不是“我们尽量”，而是<b>可核算的承诺</b>。算的时候要问：这 0.1% 的停机，落在谁的高峰上？</p></div>
+  </div>
+</section>
+
+<!-- ═══════════ 03 容量 ═══════════ -->
+<section id="s03" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 03</span>
+      <h2>容量：先看清 P95 水位，再谈 12 个月后要买多少</h2>
+      <p class="sec-lead">容量管理不是“机器不够就加机器”。书里的流程是三段：先算当前容量与 P95 利用率，再把未来 12 个月的需求预测出来，两者相减才是需要扩大的容量；每一步都要落到具体服务和组件。</p>
+    </div>
+
+    <div class="cap-flow">
+      <div class="cf"><b>01</b><h3>当前容量</h3><p>按 P95 计算利用率：把最高的那 5% 尖峰排除，看常态水位。</p></div>
+      <div class="cf-arrow mono">→</div>
+      <div class="cf"><b>02</b><h3>未来容量</h3><p>和业务一起预测 12 个月后的请求量，逐个服务折算成资源。</p></div>
+      <div class="cf-arrow mono">→</div>
+      <div class="cf"><b>03</b><h3>扩大容量</h3><p>未来减当前。所有服务的差额累加，才是基础设施要扩的总量。</p></div>
+    </div>
+
+    <div class="lab cap-lab">
+      <div class="lab-head"><span class="lab-k mono">DEMO · 12 个月容量缺口</span><span class="lab-hint mono">单位：万 QPS</span></div>
+      <label class="ctl"><span>当前容量</span><input type="range" id="capNow" min="10" max="200" step="5" value="100"><b id="capNowV">100</b></label>
+      <label class="ctl"><span>P95 利用率</span><input type="range" id="capUse" min="30" max="95" step="1" value="70"><b id="capUseV">70%</b></label>
+      <label class="ctl"><span>12 个月增长</span><input type="range" id="capGrow" min="0" max="120" step="5" value="40"><b id="capGrowV">40%</b></label>
+      <div class="cap-read">
+        <div class="cr"><span>现在实际承载</span><b id="capReal">70</b><em>万 QPS</em></div>
+        <div class="cr"><span>12 个月后需要</span><b id="capNeed">98</b><em>万 QPS</em></div>
+        <div class="cr hi"><span>需要扩大</span><b id="capGap">28</b><em>万 QPS</em></div>
+      </div>
+      <p class="lab-note" id="capNote">注意：利用率越高，看似“省”，实际是拿尖峰当常态。P95 到 85% 以上，任何一次流量抖动都可能顶到 100%。</p>
+    </div>
+
+    <div class="law"><span class="law-k mono">关键洞察</span><p>容量管理的产物不是采购单，而是一份<b>有名字、有数字、有责任人</b>的容量报告：哪个服务最脆弱，哪个月会顶到天花板。</p></div>
+  </div>
+</section>
+
+<!-- ═══════════ 04 可用性 ═══════════ -->
+<section id="s04" class="sec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 04</span>
+      <h2>可用性：两种算法，两个真相</h2>
+      <p class="sec-lead">最常见的算法是“可用时间 ÷ 自然时间”，但书里指出它不分高峰与低谷：后半夜 1 分钟没几笔请求，高峰期 1 分钟可能上万笔。更贴近客户体感的是“受损面积法”——受影响的交易量 ÷ 同期总交易量。</p>
+    </div>
+
+    <div class="av-grid">
+      <div class="ag">
+        <h3>方法 A · 时间法</h3>
+        <p class="mono small">可用性 = (自然时间 − 不可用时间) / 自然时间</p>
+        <table class="ptbl tight">
+          <thead><tr><th>可用性</th><th>每月停机</th><th>每年停机</th></tr></thead>
+          <tbody>
+            <tr><td>99.9%</td><td>43.2 分钟</td><td>8.76 小时</td></tr>
+            <tr><td>99.99%</td><td>4.32 分钟</td><td>52.6 分钟</td></tr>
+            <tr><td>99.999%</td><td>26 秒</td><td>5.26 分钟</td></tr>
+          </tbody>
+        </table>
+        <p class="ag-note">优点：好算、好对外解释。缺点：不区分时段，也不代表客户体验。</p>
+      </div>
+      <div class="ag">
+        <h3>方法 B · 受损面积法</h3>
+        <p class="mono small">可用性 = 1 − 受影响请求量 / 同期总请求量</p>
+        <div class="area-fig">
+          <div class="af-day"><i></i><i></i><i class="peak"></i><i class="peak"></i><i></i><i></i></div>
+          <p class="af-cap mono">阴影 = 事故覆盖的请求面积</p>
+        </div>
+        <p class="ag-note">优点：直接反映“多少笔支付没做成”。缺点：要算不规则面积，需要统计与微积分口径。</p>
+      </div>
+    </div>
+
+    <div class="lab av-lab">
+      <div class="lab-head"><span class="lab-k mono">DEMO · 事故时长 43.2 分钟，落在哪一段？</span></div>
+      <div class="ops-tabs" id="avTabs">
+        <button data-a="night" class="is-on">后半夜</button>
+        <button data-a="peak">高峰期</button>
+      </div>
+      <div class="av-read">
+        <div class="ar"><span>时间法结果</span><b id="avTime">99.90%</b></div>
+        <div class="ar"><span>受损面积法结果</span><b id="avArea">99.90%</b></div>
+        <div class="ar hi"><span>商户体感</span><b id="avFeel">几乎无感</b></div>
+      </div>
+      <p class="lab-note" id="avNote">后半夜出事：两种算法几乎一致。切到高峰期：时间法还是 99.90%，受损面积法掉到 99.4% 左右，商户体感是“刷不出付款码”。</p>
+    </div>
+
+    <div class="law"><span class="law-k mono">关键洞察</span><p>提高可用性的三条路，按性价比排序：<b>先减少人为失误</b>（某机构 80% 故障来自人），再加大冗余，最后才是自动化。“三思而后行”：思危、思退、思变。</p></div>
+  </div>
+</section>
+
+<!-- ═══════════ 05 变更 ═══════════ -->
+<section id="s05" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 05</span>
+      <h2>变更：七步流程，把最危险的动作关进笼子</h2>
+      <p class="sec-lead">变更管理是整个运维日常里最常见、也最危险的活动：一个字符就能酿成大故障。ITIL 的七步，本质是让每一次动手都先回答“为什么做、影响多大、怎么退”。</p>
+    </div>
+
+    <div class="lab chg-lab">
+      <div class="lab-head"><span class="lab-k mono">DEMO · 变更单走到哪一步</span><span class="lab-hint mono" id="chgStepNo">STEP 1 / 7</span></div>
+      <div class="steps" id="chgSteps">
+        <button class="step is-on" data-s="1"><b>01</b><span>提出变更</span></button>
+        <button class="step" data-s="2"><b>02</b><span>评估变更</span></button>
+        <button class="step" data-s="3"><b>03</b><span>协调变更</span></button>
+        <button class="step" data-s="4"><b>04</b><span>测试确认</span></button>
+        <button class="step" data-s="5"><b>05</b><span>确定变更</span></button>
+        <button class="step" data-s="6"><b>06</b><span>实施变更</span></button>
+        <button class="step" data-s="7"><b>07</b><span>回顾变更</span></button>
+      </div>
+      <div class="chg-panel">
+        <h3 id="chgTitle">提出变更</h3>
+        <p id="chgDesc">申请人写清楚：变更原因、过程、影响、潜在风险、联系人、批准人、回滚计划。缺一项，单子不成立。</p>
+        <div class="chg-flag" id="chgFlag"><span class="mono">闸门</span><b id="chgGate">回滚计划必须写</b></div>
+      </div>
+      <p class="lab-note" id="chgNote">七步里最容易被跳过的是第 4 步测试确认和第 7 步回顾。跳过测试，风险直接进生产；跳过回顾，同一个坑下次还会踩。</p>
+    </div>
+
+    <table class="ptbl">
+      <thead><tr><th>变更单必填</th><th>回答什么</th><th>常见漏项</th></tr></thead>
+      <tbody>
+        <tr><td>原因 / 过程 / 影响</td><td>为什么做、怎么做、碰到谁</td><td>只写“优化”，不写影响面</td></tr>
+        <tr><td>潜在风险</td><td>最坏会坏多大</td><td>不写爆炸半径</td></tr>
+        <tr><td>回滚计划</td><td>出问题几分钟能退回来</td><td>写了回滚但没演练</td></tr>
+        <tr><td>联系人 / 批准人</td><td>谁拍板、谁在场</td><td>批准人不到现场</td></tr>
+      </tbody>
+    </table>
+
+    <div class="law"><span class="law-k mono">关键洞察</span><p>变更管理的目标不是“少变更”，而是<b>让每次变更都可评估、可回滚、可复盘</b>。没有回滚计划的变更，等于没有刹车的高速并线。</p></div>
+  </div>
+</section>
+
+<!-- ═══════════ 06 事件 ═══════════ -->
+<section id="s06" class="sec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 06</span>
+      <h2>事件：七步流转，三档动作</h2>
+      <p class="sec-lead">事件管理是对支付系统上发生的每个事件做分析、记录、分级和响应。真正难的不是“发现”，而是“这条要不要叫人”。书里给了七步流程，和限流、熔断、降级三个可落地的动作。</p>
+    </div>
+
+    <div class="ev-flow mono">
+      <span>发生</span><i>→</i><span>通知</span><i>→</i><span>检测</span><i>→</i><span>记录</span><i>→</i><span>过滤关联</span><i>→</i><span>响应</span><i>→</i><span>关闭</span>
+    </div>
+
+    <div class="lab ev-lab">
+      <div class="lab-head"><span class="lab-k mono">DEMO · 商户海老居酒屋，限额 60 笔/分</span><span class="lab-hint mono" id="evHint">当前：正常</span></div>
+      <div class="ops-tabs" id="evTabs">
+        <button data-v="limit" class="is-on">限流</button>
+        <button data-v="break">熔断</button>
+        <button data-v="degrade">降级</button>
+      </div>
+      <div class="ev-read">
+        <div class="er"><span>触发条件</span><b id="evCond">超过 60 笔/分</b></div>
+        <div class="er"><span>系统动作</span><b id="evAct">排队或回“系统太忙”</b></div>
+        <div class="er"><span>其他商户</span><b id="evOther">不受影响</b></div>
+        <div class="er hi"><span>代价</span><b id="evCost">该商户部分请求等待</b></div>
+      </div>
+      <p class="lab-note" id="evNote">限流是“把超出的请求放进队列或退回”；熔断是“直接断开这家商户”；降级是“整体按 100/80/60/40/20% 放行”。三档动作的代价完全不同，要先定好阈值和维度（设备 / 商户）。</p>
+    </div>
+
+    <div class="law"><span class="law-k mono">关键洞察</span><p>事件管理的产出不是“告警数量”，而是<b>分级后的行动</b>：通知、过滤、升级、关闭。没有分级，告警越多，真正的故障越容易被淹没。</p></div>
+  </div>
+</section>
+
+<!-- ═══════════ 07 故障 ═══════════ -->
+<section id="s07" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 07</span>
+      <h2>故障：先恢复服务，再复盘学习</h2>
+      <p class="sec-lead">故障无法避免，能做的是两件事：第一时间恢复服务，把对业务的影响压到最小；事后认真复盘，从架构、流程、人员、规范四个维度改，避免同样的故障再来一次。</p>
+    </div>
+
+    <div class="flt-grid">
+      <div class="fg">
+        <h3>五类故障来源</h3>
+        <ul class="plain">
+          <li><b>硬件</b>：存储物理损坏，换件可能要等三个月，先切备用库。</li>
+          <li><b>软件</b>：最多。例如 Java GC 没处理好，内存被慢慢吃光。</li>
+          <li><b>网络</b>：运营商中断、DDoS，天灾人祸都会发生。</li>
+          <li><b>人为</b>：把白名单 IP 加进黑名单、误删控制参数。</li>
+          <li><b>灾害</b>：地震、火灾等物理性毁灭。</li>
+        </ul>
+      </div>
+      <div class="fg">
+        <h3>六步处理</h3>
+        <ol class="plain">
+          <li>故障发生：定位属于哪一类。</li>
+          <li>启动应急：按预案拉起热线与应急会议。</li>
+          <li>恢复服务：先恢复，不先追根因。</li>
+          <li>调查评估：复现、评估业务受损。</li>
+          <li>复盘学习：架构 / 流程 / 人员 / 规范。</li>
+          <li>改善提高：改架构、培训、补流程。</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="lab flt-lab">
+      <div class="lab-head"><span class="lab-k mono">案例 · 电子钱包数据查不到</span><span class="lab-hint mono" id="fltClock">00:00</span></div>
+      <div class="flt-track" id="fltTrack">
+        <div class="ft is-on" data-t="0"><b>0′</b><span>发现</b><em>用户报告：钱包数据查不到</em></div>
+        <div class="ft" data-t="3"><b>3′</b><span>应急</b><em>热线建立，三岗 3 分钟内加入</em></div>
+        <div class="ft" data-t="10"><b>10′</b><span>定位</b><em>钱包数据表被清空，DBA 恢复</em></div>
+        <div class="ft" data-t="20"><b>20′</b><span>回滚</b><em>回滚 G 系统变更</em></div>
+        <div class="ft" data-t="30"><b>30′</b><span>恢复</b><em>服务恢复，开始复盘</em></div>
+      </div>
+      <div class="flt-actions">
+        <button class="btn ghost" id="fltPrev">上一步</button>
+        <button class="btn" id="fltNext">下一步</button>
+      </div>
+      <p class="lab-note" id="fltNote">复盘发现两处缺失：代码没有交叉走查、测试没有全覆盖。真正的修复不是“回滚一次”，而是把这两个流程补上。</p>
+    </div>
+
+    <div class="comm">
+      <div class="cm"><b>快</b><p>第一时间发简要通报，预案和联系人提前备好，别在现场斟酌词句。</p></div>
+      <div class="cm"><b>续</b><p>定时通报进展：恢复、调查、整改，别等客户上门来问。</p></div>
+      <div class="cm"><b>简</b><p>用非技术语言讲清前因后果；协调人最好由非技术背景的人担任。</p></div>
+    </div>
+
+    <div class="law"><span class="law-k mono">关键洞察</span><p>故障管理的成功标准有两个：<b>恢复得够快</b>、<b>复盘得够深</b>。只做第一个，等于把同样的故障预约到下一次。</p></div>
+  </div>
+</section>
+
+<!-- ═══════════ 08 收口 ═══════════ -->
+<section id="s08" class="sec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 08</span>
+      <h2>收口：六条铁律</h2>
+      <p class="sec-lead">把这一章压成一张检查表。下次值班前，逐条过一遍。</p>
+    </div>
+
+    <div class="six-grid laws">
+      <div class="sg"><b>01</b><h3>SLA 按服务写</h3><p>不贴模板；写清时间窗、口径、例外，重大变更后重审。</p></div>
+      <div class="sg"><b>02</b><h3>容量看 P95</h3><p>先看常态水位，再算 12 个月缺口；报告要落到具体组件。</p></div>
+      <div class="sg"><b>03</b><h3>可用性算两遍</h3><p>时间法对外，受损面积法对内；两个数差得越多，问题越大。</p></div>
+      <div class="sg"><b>04</b><h3>变更先写回滚</h3><p>没有回滚计划不批；测试确认和回顾不能跳。</p></div>
+      <div class="sg"><b>05</b><h3>事件要分级</h3><p>先定义类型和阈值，再谈限流、熔断、降级；按设备与商户维度设。</p></div>
+      <div class="sg"><b>06</b><h3>故障先恢复后复盘</h3><p>恢复服务优先于找根因；复盘必须落到架构/流程/人员/规范。</p></div>
+    </div>
+
+    <div class="quiz" id="quiz">
+      <div class="q"><span class="q-k mono">Q1</span><p>可用性 99.9% 与 99.99%，每月的停机额度差多少？</p></div>
+      <div class="q"><span class="q-k mono">Q2</span><p>为什么时间法算出的可用性，可能和商户体感差很远？</p></div>
+      <div class="q"><span class="q-k mono">Q3</span><p>变更单里最不能缺的是哪一项？为什么？</p></div>
+      <div class="q"><span class="q-k mono">Q4</span><p>故障发生后，第一优先级是“找根因”还是“恢复服务”？</p></div>
+    </div>
+
+    <div class="law">
+      <span class="law-k mono">如果只带走一件事</span>
+      <p>把“我们服务很稳”换成一张能被核算的表：<b>SLA 写了什么、P95 水位多少、两种可用性各是多少、这次变更的回滚要几分钟</b>。表能填满，服务才真的稳。</p>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-main">
+        <div class="mono">PAYMENT PRIMER · CH.11</div>
+        <h3>值班室的六本账</h3>
+        <p>《一本书读懂支付》第 11 章「支付技术最佳实践」可视化笔记：ITIL、SLA、容量、可用性、变更、事件、故障。</p>
+      </div>
+      <div class="foot-side">
+        <div class="mono">RELATED</div>
+        <p><a href="../ch10/">← 第 10 章 · 支付的技术运维</a><br><a href="../">本书章节索引</a></p>
+      </div>
+    </div>
+    <div class="foot-bottom mono"><span>STATIC · NO BUILD · NO DEPS</span><span>2026-12-21</span></div>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
