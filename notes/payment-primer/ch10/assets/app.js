@@ -309,7 +309,16 @@
   autoRender();
 
   /* ── 自测题折叠 ───────────────────────────────────── */
-  $$('#quiz .q-item').forEach((q) => q.addEventListener('click', () => q.classList.toggle('is-open')));
+  $$('#quiz .q-item').forEach((q) => {
+    q.setAttribute('role', 'button');
+    q.setAttribute('tabindex', '0');
+    const sync = () => q.setAttribute('aria-expanded', q.classList.contains('is-open') ? 'true' : 'false');
+    q.addEventListener('click', () => { q.classList.toggle('is-open'); sync(); });
+    q.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); q.classList.toggle('is-open'); sync(); }
+    });
+    sync();
+  });
 
   /* ── 自检 ─────────────────────────────────────────── */
   window.__selfCheck = () => {

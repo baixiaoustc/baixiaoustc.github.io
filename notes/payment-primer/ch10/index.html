@@ -335,13 +335,13 @@
       <div class="law"><b class="mono">07</b><p><strong>自动化要有刹车</strong>：观察、限速、审批、回滚，缺一不可。</p></div>
     </div>
     <div class="quiz" id="quiz">
-      <div class="q-item"><button class="q-t">为什么同城双活不推荐数据库双写？</button><div class="q-a">支付写入只占约 10%，读取占 90%；一个中心读写、另一个只读已经够用。双写会带来数据一致性风险，收益不值。</div></div>
-      <div class="q-item"><button class="q-t">容器比 VM 小多少？为什么还需要 K8s？</button><div class="q-a">同一应用 VM 约 20GB，容器约 200MB，差 100 倍；一台物理机可从 10 台 VM 变成 1000 个容器，必须靠 K8s 做部署、扩展、灰度、回滚和发现。</div></div>
-      <div class="q-item"><button class="q-t">DNS 坏了为什么整站会瘫？</button><div class="q-a">域名解析不了，用户连支付入口都找不到；书里 DNS 集群升级导致从夜里到次日 10:00 的中断。</div></div>
-      <div class="q-item"><button class="q-t">RTO 和 RPO 分别是什么？30 / 5 怎么算？</button><div class="q-a">RTO 是服务允许中断的时间，RPO 是数据允许损失的时间。2:00 火灾、2:30 恢复 → RTO 30 分钟；异步复制差 5 分钟 → RPO 5 分钟。</div></div>
-      <div class="q-item"><button class="q-t">灰度发布为什么能降低风险？</button><div class="q-a">把一次全量发布切成 1%/5%/25%/50%/100% 的小块，每块观察再放大；出问题只影响一小部分流量，能回滚。</div></div>
-      <div class="q-item"><button class="q-t">自动化为什么是双刃剑？</button><div class="q-a">它能在几秒内完成大量操作，也能在几秒内把错误放大到全量；必须有观察、限速、审批和回滚。</div></div>
-    </div>
+      <div class="q-item is-open"><div class="q-i mono">Q01</div><div class="q-t">为什么同城双活不推荐数据库双写？</div><div class="q-a">支付写入只占约 10%，读取占 90%；一个中心读写、另一个只读已经够用。双写会带来数据一致性风险，收益不值。</div></div>
+      <div class="q-item"><div class="q-i mono">Q02</div><div class="q-t">容器比 VM 小多少？为什么还需要 K8s？</div><div class="q-a">同一应用 VM 约 20GB，容器约 200MB，差 100 倍；一台物理机可从 10 台 VM 变成 1000 个容器，必须靠 K8s 做部署、扩展、灰度、回滚和发现。</div></div>
+      <div class="q-item"><div class="q-i mono">Q03</div><div class="q-t">DNS 坏了为什么整站会瘫？</div><div class="q-a">域名解析不了，用户连支付入口都找不到；书里 DNS 集群升级导致从夜里到次日 10:00 的中断。</div></div>
+      <div class="q-item"><div class="q-i mono">Q04</div><div class="q-t">RTO 和 RPO 分别是什么？30 / 5 怎么算？</div><div class="q-a">RTO 是服务允许中断的时间，RPO 是数据允许损失的时间。2:00 火灾、2:30 恢复 → RTO 30 分钟；异步复制差 5 分钟 → RPO 5 分钟。</div></div>
+      <div class="q-item"><div class="q-i mono">Q05</div><div class="q-t">灰度发布为什么能降低风险？</div><div class="q-a">把一次全量发布切成 1%/5%/25%/50%/100% 的小块，每块观察再放大；出问题只影响一小部分流量，能回滚。</div></div>
+      <div class="q-item"><div class="q-i mono">Q06</div><div class="q-t">自动化为什么是双刃剑？</div><div class="q-a">它能在几秒内完成大量操作，也能在几秒内把错误放大到全量；必须有观察、限速、审批和回滚。</div></div>
+    </div>    </div>
   </div>
 </section>
 
