@@ -465,6 +465,14 @@ footer {
   pointer-events: none;
 }
 
+/* 图片可以点开放大：提示跟着图注走，避免压住图里的文字 */
+.zoom-hint-tag {
+  margin-left: 8px;
+  font-size: 11.5px;
+  color: #9A9384;
+  white-space: nowrap;
+}
+
 .card-zoom {
   position: absolute;
   top: 8px;

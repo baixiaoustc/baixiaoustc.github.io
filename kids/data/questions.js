@@ -92,6 +92,38 @@ window.KQ = {
   ],
   "questions": [
     {
+      "id": "what-does-premier-do",
+      "date": "2026-12-21",
+      "kid": "yumi",
+      "age": 9,
+      "question": "政府总理是做什么的？",
+      "subject": "society",
+      "secondary": "daily",
+      "depth": 2,
+      "figure": "assets/figures/what-does-premier-do.svg",
+      "figureEn": "assets/figures/en/what-does-premier-do.svg",
+      "figureAlt": "三层示意图：最上层是全国人民代表大会，代表人民定法律、定预算方向、决定总理人选；中间层是国务院总理，把法律和决定变成每天真发生的事——管钱、管部委和地方、签行政法规、每周开常务会议、每年三月作政府工作报告；最下层是副总理、部长、省长市长，分头去办修路、开学、救灾、发补贴这些具体的事。底部两句：总理不是国家最大的那个人，上面有人大定规矩、主席代表国家；他要向人大报告工作、受监督，任期五年、最多两届",
+      "oneLine": "总理是「政府」这一块的总管：全国人民代表大会定法律、定预算方向、决定谁来当总理，总理就带着国务院把这些决定变成每天真发生的事——钱怎么花、学校怎么办、路怎么修、灾了怎么救。他不是国家最大的那个人：上面有人大定规矩、国家主席代表国家，他每年还要向人大交一次「作业」（政府工作报告）。",
+      "points": [
+        "先把位置摆清楚：总理是「政府的头」，不是「国家的头」。宪法规定，国务院就是中央人民政府，是最高国家权力机关的执行机关，是最高国家行政机关——它是「干活的那一层」。国家元首是国家主席，代表国家；最高国家权力机关是全国人民代表大会，它定法律、批预算、决定谁当总理。所以新闻里的「国家主席」和「国务院总理」是两种职务：主席代表国家出访、签署主席令公布法律；总理主持国务院工作，管每天的行政事务。",
+        "怎么当上、干多久：先由国家主席提名，再由全国人民代表大会决定人选，最后由国家主席签署主席令任命。任期五年，和全国人民代表大会同一届；连续任职不得超过两届。每年三月开两会时，总理要向全国人民代表大会作《政府工作报告》——讲去年的成绩、今年的目标和要办的事，代表们要审议。这就是他「交作业、被检查」的时刻。",
+        "具体干什么：执行宪法、法律和人大的决定；编制和执行国家预算、五年规划；统一领导各部委和地方各级政府；制定行政法规（新闻里「总理签署国务院令公布《××条例》」就是这一类）、发布决定和命令；管经济、教育、医疗、粮食、救灾、生态、民族事务和对外事务；主持国务院常务会议（一般每周一次）和国务院全体会议。国务院实行总理负责制，最后一锤由总理拍。边界也清楚：批钱、定法律、决定战争与和平这类大事要人大或人大常委会点头，预算要人大批准，他要向人大报告工作、接受监督——不是想干什么就干什么。在中国，国务院是在中共中央领导下开展工作的。"
+      ],
+      "followUp": "如果总理要花的钱，人大不批准，会怎么样？",
+      "source": "2026-12-21 玉米",
+      "en": {
+        "question": "What does a government premier do?",
+        "oneLine": "The premier is the head of the government: the National People's Congress makes the laws, sets the budget direction and decides who becomes premier, and the premier then leads the State Council in turning those decisions into things that happen every day — how the money is spent, schools, roads, disaster relief. He is not the most powerful person in the country: the NPC sets the rules, the president represents the nation, and every year he has to hand in his 'homework', the Government Work Report.",
+        "points": [
+          "First, get the position right: the premier is the head of the government, not the head of the state. The Constitution says the State Council is the Central People's Government, the executive organ of the highest organ of state power and the highest administrative organ — the layer that actually does the work. The head of state is the president, who represents the nation; the highest organ of state power is the National People's Congress, which makes laws, approves the budget and decides who becomes premier. So 'president' and 'premier' are two different offices in the news: the president represents the country abroad and signs the orders that publish laws; the premier leads the State Council and runs the day-to-day administration.",
+          "How he gets the job and how long he keeps it: the president nominates, the National People's Congress decides, and the president appoints him by signing an order. The term is five years, the same as each NPC; no more than two consecutive terms. Every March, during the 'two sessions', the premier delivers the Government Work Report to the NPC — last year's results, this year's targets and the things to be done — and the deputies review it. That is his 'handing in homework and being checked' moment.",
+          "What he actually does: carries out the Constitution, the laws and NPC decisions; prepares and executes the state budget and the five-year plan; leads the ministries and all levels of local government; makes administrative regulations (the news phrase 'the premier signed a State Council order promulgating the Regulations on …' refers to exactly this) and issues decisions and orders; handles the economy, education, health care, food, disaster relief, the environment, ethnic affairs and foreign affairs; chairs the State Council's executive meetings (usually weekly) and its plenary meetings. Under the premier-responsibility system, the final call is his. The limits are clear too: approving money, making laws, deciding on war and peace — big matters like these need the NPC or its Standing Committee, the budget needs NPC approval, and he must report to the NPC and accept supervision. He cannot simply do whatever he wants. In China, the State Council carries out its work under the leadership of the Communist Party of China."
+        ],
+        "followUp": "What happens if the NPC refuses to approve the money the premier wants to spend?",
+        "figureAlt": "Three stacked layers: (1) the National People's Congress, where deputies make laws, set the budget direction and decide who becomes premier; (2) the premier of the State Council, who turns laws and decisions into things that happen daily — money, ministries, local governments, administrative regulations, a weekly executive meeting and the annual Government Work Report in March; (3) vice premiers, ministers, governors and mayors, who carry out the concrete work: roads, schools, disaster relief and subsidies. Bottom note: the premier is not the most powerful person in the country — the NPC sets the rules and the president represents the nation; he reports to the NPC and is supervised, with a five-year term and at most two consecutive terms."
+      }
+    },
+    {
       "id": "marmot-vs-mole",
       "date": "2026-12-18",
       "kid": "yumi",

@@ -491,10 +491,16 @@
     if (figImg) {
       const figEl = figImg.closest(".figure");
       figEl.classList.add("zoomable");
+      const cap = figEl.querySelector("figcaption");
       const hint = document.createElement("span");
-      hint.className = "zoom-hint";
       hint.textContent = t.zoomHint;
-      figEl.appendChild(hint);
+      if (cap) {
+        hint.className = "zoom-hint-tag";
+        cap.appendChild(hint);
+      } else {
+        hint.className = "zoom-hint";
+        figEl.appendChild(hint);
+      }
       figImg.addEventListener("click", () => lightbox().open(figImg.currentSrc || figImg.src, figImg.alt));
     }
 
