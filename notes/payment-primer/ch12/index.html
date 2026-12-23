@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>把家底放进五层柜：支付的信息安全｜一本书读懂支付 · 第 12 章</title>
+<meta name="description" content="《一本书读懂支付》第 12 章可视化笔记：数据/资金/服务三个靶子、五级数据分级与五层管控、七类信息入柜、PCI DSS 300 条压成 12 项 6 组、QSA 认证五步、PII 两张清单、日常六件事与 DDoS 预案、Target 与家得宝泄露案例。">
+<meta name="theme-color" content="#0E2233">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230E2233'/%3E%3Cpath d='M16 6 L26 16 L16 26 L6 16 Z' fill='none' stroke='%23C8A45C' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23C8A45C'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/base.css">
+<link rel="stylesheet" href="assets/ch12.css">
+</head>
+<body>
+<div class="progress" id="progress"><i></i></div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-meta mono"><span>STUDY NOTES · BOOK 01</span><span>CH.12 · INFORMATION SECURITY</span><span>2026-12-23</span></div>
+    <div class="hero-kicker mono">§ 12 / 支付的信息安全</div>
+    <h1 class="hero-title">把家底放进五层柜</h1>
+    <p class="hero-sub">先分级，再上不同的锁；能少存一条敏感数据，就少一个被偷的理由。<b>认证不是护身符，它只证明这一年。</b></p>
+
+    <div class="hero-rail ten">
+      <a class="hr hi" href="#s01"><b>01</b><i>三个靶子</i><em>数据 · 资金 · 服务</em></a>
+      <a class="hr" href="#s02"><b>02</b><i>五层柜</i><em>按价值上锁</em></a>
+      <a class="hr" href="#s03"><b>03</b><i>七类信息</i><em>谁的信息入哪层</em></a>
+      <a class="hr" href="#s04"><b>04</b><i>PCI DSS</i><em>卡数据的边界</em></a>
+      <a class="hr" href="#s05"><b>05</b><i>三百条</i><em>压成 12 项 6 组</em></a>
+      <a class="hr" href="#s06"><b>06</b><i>认证</i><em>QSA 五步，一年有效</em></a>
+      <a class="hr" href="#s07"><b>07</b><i>PII</i><em>身份比钱更难补</em></a>
+      <a class="hr" href="#s08"><b>08</b><i>日常六件事</i><em>监控到预案</em></a>
+      <a class="hr" href="#s09"><b>09</b><i>两个案例</i><em>Target 与家得宝</em></a>
+      <a class="hr" href="#s10"><b>10</b><i>收口</i><em>六条铁律 · 自测</em></a>
+    </div>
+
+    <div class="hero-stats four">
+      <div class="stat"><span>数据分级</span><b>5<small>级</small></b><em>1 级最贵，5 级可公开</em></div>
+      <div class="stat"><span>PCI DSS 控制项</span><b>300<small>+</small></b><em>压成 12 项 / 6 组</em></div>
+      <div class="stat"><span>DDoS 防护目标</span><b>100<small>Gbit/s</small></b><em>单节点 10 Gbit/s</em></div>
+      <div class="stat"><span>Target 总代价</span><b>2.02<small>亿美元</small></b><em>赔偿 1850 万，信任更贵</em></div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════ 01 三个靶子 ═══════════ -->
+<section id="s01" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 01</span>
+      <h2>黑客只打三类东西：数据、资金、服务</h2>
+      <p class="sec-lead">支付系统长在公开互联网上，又同时握着卡号、余额和可被打的服务，所以它不是“会不会被盯上”，而是“哪一类先被盯上”。三类靶子背后都连着钱，只是变现方式不同。</p>
+    </div>
+
+    <div class="tg-lab">
+      <div class="tg-cards" id="tgCards">
+        <button class="tg-card is-on" data-t="data">
+          <span class="tg-n mono">TARGET 01</span>
+          <b>数据</b>
+          <em>卡号、有效期、CVV、姓名、身份证号</em>
+          <span class="tg-way">变现：暗网售卖 / 勒索</span>
+        </button>
+        <button class="tg-card" data-t="fund">
+          <span class="tg-n mono">TARGET 02</span>
+          <b>资金</b>
+          <em>商户余额、消费者账户、结算与出款</em>
+          <span class="tg-way">变现：伪造交易 / 转走余额</span>
+        </button>
+        <button class="tg-card" data-t="svc">
+          <span class="tg-n mono">TARGET 03</span>
+          <b>服务</b>
+          <em>支付入口、API、页面、通知</em>
+          <span class="tg-way">变现：竞对佣金 / 炫技</span>
+        </button>
+      </div>
+
+      <div class="tg-panel">
+        <div class="tg-head">
+          <span class="lab-k mono">攻击者要什么</span>
+          <h3 id="tgTitle">卡数据是最好卖的商品</h3>
+        </div>
+        <p class="tg-what" id="tgWhat">PCI 数据（卡号、验证码、有效期）在黑市按条计价；PII（姓名、身份证、电话）可以拿来撞库、开假账户、办假证。数据一旦泄露，支付机构很难“收回来”。</p>
+        <div class="tg-grid">
+          <div class="tg-cell"><span class="mono">谁受损</span><p id="tgWho">持卡人先被盗刷，发卡行与收单机构承担拒付和换卡成本，支付机构面临罚金与认证失分。</p></div>
+          <div class="tg-cell"><span class="mono">第一道防线</span><p id="tgLine">不存、少存、加密、掩码、隔离；再加访问控制与审计。数据防线是“让它即使被拿走也不可用”。</p></div>
+        </div>
+        <p class="lab-note" id="tgNote">书里把三类靶子归为一句话：<b>它们都直接或间接与金钱有关</b>。所以信息安全不是 IT 的附属工作，而是支付业务本身的成本项。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <span class="law-k mono">WHY</span>
+      <p>攻支付服务有时与钱无关：竞争对手出钱买 DDoS，黑客拿“打瘫了谁”当简历。这也解释了为什么<b>容量、限流、熔断</b>既是可用性问题，也是安全问题。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 02 五层柜 ═══════════ -->
+<section id="s02" class="sec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 02</span>
+      <h2>五层柜：级别按“泄露后的最坏后果”分，不按部门分</h2>
+      <p class="sec-lead">书里用家里的橱柜打比方：最下层放最值钱的东西，配最大的锁；最上层放玩具，连锁都不用。支付数据也一样——先定义五级，再给每级配不同的管控，最后把每条数据放进对应的层。</p>
+    </div>
+
+    <div class="cab-lab">
+      <div class="cabinet" id="cabinet" role="tablist" aria-label="五级数据柜">
+        <button class="cab-layer" data-l="5"><span class="cab-lv mono">L5</span><span class="cab-name">公开信息</span><span class="cab-lock" aria-hidden="true">○</span></button>
+        <button class="cab-layer" data-l="4"><span class="cab-lv mono">L4</span><span class="cab-name">公司人财物</span><span class="cab-lock" aria-hidden="true">▱</span></button>
+        <button class="cab-layer" data-l="3"><span class="cab-lv mono">L3</span><span class="cab-name">运营 / 研发 / 运维</span><span class="cab-lock" aria-hidden="true">▣</span></button>
+        <button class="cab-layer" data-l="2"><span class="cab-lv mono">L2</span><span class="cab-name">消费者 PII · 商户法人</span><span class="cab-lock" aria-hidden="true">▤</span></button>
+        <button class="cab-layer is-on" data-l="1"><span class="cab-lv mono">L1</span><span class="cab-name">卡数据 · 账号密码 · root</span><span class="cab-lock" aria-hidden="true">█</span></button>
+        <div class="cab-floor mono">↑ 价值低 / 锁轻　　↓ 价值高 / 锁重</div>
+      </div>
+
+      <div class="cab-panel">
+        <div class="cab-head">
+          <span class="cab-badge mono" id="cabBadge">LEVEL 01</span>
+          <h3 id="cabName">银行卡信息与系统最高权限</h3>
+        </div>
+        <p class="cab-items" id="cabItems">卡号、有效期、验证码；系统基础用户名与密码、堡垒机、数据库与 root 密码。</p>
+        <div class="cab-measure">
+          <span class="mono">配什么锁</span>
+          <div class="lockbars" id="cabLocks"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+        </div>
+        <p class="cab-why" id="cabWhy">最高级别管控：加密存储、网络隔离、最小权限、双人复核、全量审计。这一层泄露，等同于“钱和钥匙一起丢”。</p>
+        <p class="lab-note" id="cabNote">五级不是五套部门，而是五档成本：<b>给 L5 上 L1 的锁是浪费，给 L1 上 L5 的锁是事故。</b></p>
+      </div>
+    </div>
+
+    <table class="ptbl tight">
+      <thead><tr><th>级别</th><th>放什么</th><th>管控强度</th></tr></thead>
+      <tbody>
+        <tr><td>L1</td><td>银行卡信息、密码与 root 权限</td><td>最高：加密 + 隔离 + 双人 + 审计</td></tr>
+        <tr><td>L2</td><td>消费者 PII、商户法人信息</td><td>次高：加密 / 脱敏 / 审批</td></tr>
+        <tr><td>L3</td><td>业务运营、产品研发、技术运维</td><td>内部开放，按岗授权、留痕</td></tr>
+        <tr><td>L4</td><td>公司人、财、物文档</td><td>所有者批准，普通办公管控</td></tr>
+        <tr><td>L5</td><td>产品介绍、公开讲座、官网</td><td>无需批准，发布审核即可</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════════ 03 七类信息 ═══════════ -->
+<section id="s03" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 03</span>
+      <h2>七类信息，按利益相关方排一遍，再入柜</h2>
+      <p class="sec-lead">分级不能拍脑袋：先把支付生态里的信息按“谁产生、谁使用”列全，再对号入座。最容易出错的是跨级——同一类信息里可能一部分该进 L1，另一部分只到 L3。</p>
+    </div>
+
+    <div class="inf-wrap">
+      <div class="inf-matrix" id="infMatrix">
+        <div class="inf-head mono"><span>类别</span><span>L1</span><span>L2</span><span>L3</span><span>L4</span><span>L5</span></div>
+        <button class="inf-row is-on" data-c="1"><span class="inf-k">消费者信息</span><i data-l="1">●</i><i data-l="2">●</i><i data-l="3"></i><i data-l="4"></i><i data-l="5"></i></button>
+        <button class="inf-row" data-c="2"><span class="inf-k">商户信息</span><i data-l="1"></i><i data-l="2">●</i><i data-l="3"></i><i data-l="4"></i><i data-l="5"></i></button>
+        <button class="inf-row" data-c="3"><span class="inf-k">支付处理信息</span><i data-l="1">●</i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i><i data-l="5"></i></button>
+        <button class="inf-row" data-c="4"><span class="inf-k">业务运营信息</span><i data-l="1"></i><i data-l="2"></i><i data-l="3">●</i><i data-l="4"></i><i data-l="5"></i></button>
+        <button class="inf-row" data-c="5"><span class="inf-k">技术运维信息</span><i data-l="1">○</i><i data-l="2"></i><i data-l="3">●</i><i data-l="4"></i><i data-l="5"></i></button>
+        <button class="inf-row" data-c="6"><span class="inf-k">公司信息</span><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4">●</i><i data-l="5"></i></button>
+        <button class="inf-row" data-c="7"><span class="inf-k">相关金融机构信息</span><i data-l="1"></i><i data-l="2"></i><i data-l="3">●</i><i data-l="4"></i><i data-l="5"></i></button>
+        <div class="inf-legend mono">● 主归级　○ 例外项</div>
+      </div>
+
+      <div class="inf-panel">
+        <div class="inf-head2">
+          <span class="cab-badge mono" id="infBadge">CATEGORY 01</span>
+          <h3 id="infName">消费者信息</h3>
+        </div>
+        <p class="inf-detail" id="infDetail">姓名、性别、住址、电话、邮编；指纹、人脸、掌纹等生物特征；以及卡号、密码、验证码、有效期。</p>
+        <div class="inf-levels" id="infLevels"></div>
+        <p class="lab-note" id="infNote">同一类信息跨两层是常态：<b>卡数据进 L1，身份识别信息进 L2</b>。先按“单项数据”分级，再按“整类”做管控，不能一刀切。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <span class="law-k mono">MAP</span>
+      <p>七类的顺序就是一条“从外到内”的资产清单：消费者 → 商户 → 支付处理 → 运营 → 运维 → 公司 → 金融机构。越靠外，越接近卡与身份；越靠内，越是流程与制度。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 04 PCI DSS ═══════════ -->
+<section id="s04" class="sec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 04</span>
+      <h2>PCI DSS 只管一件事：卡数据在哪儿、怎么活</h2>
+      <p class="sec-lead">2006 年之前，VISA、MasterCard、Amex、Discover、JCB 各有一套标准；之后五家合办 PCI SSC，统一成 PCI DSS。它不是“支付安全认证”的代名词——它管银行卡数据，不管身份证号。</p>
+    </div>
+
+    <div class="pci-top">
+      <div class="pci-before">
+        <span class="mono">2006 之前</span>
+        <p>五家卡组织 × 五套标准 = 机构要分别过五遍，劳民伤财。</p>
+        <div class="pci-brands"><i>VISA</i><i>MC</i><i>AMEX</i><i>DISCOVER</i><i>JCB</i></div>
+      </div>
+      <div class="pci-arrow mono">→ PCI SSC →</div>
+      <div class="pci-after">
+        <span class="mono">2006 之后</span>
+        <p>一个委员会、一套 PCI DSS；另配硬件与软件的专门标准。</p>
+        <div class="pci-standards" id="pciStandards">
+          <button class="pci-std is-on" data-s="dss"><b>PCI DSS</b><em>卡数据环境</em></button>
+          <button class="pci-std" data-s="pts"><b>PCI PTS</b><em>PIN 终端硬件</em></button>
+          <button class="pci-std" data-s="padss"><b>PCI PA-DSS</b><em>支付应用软件</em></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pci-panel">
+      <div class="pci-panel-head">
+        <span class="cab-badge mono" id="pciBadge">STANDARD 01</span>
+        <h3 id="pciTitle">PCI DSS：持卡人数据环境</h3>
+      </div>
+      <p id="pciBody">适用于所有“处理持卡人数据或敏感认证信息”的系统组件，以及与之相连的网络：防火墙、交换机、路由器、无线接入点、服务器（Web / DB / 认证 / 邮件 / 代理 / NTP / DNS）、以及所有外购或定制的应用。范围不是“机房”，是数据能流到的每一跳。</p>
+        <p class="lab-note" id="pciNote">PCI DSS 的边界由<b>数据流</b>决定：卡号经过哪里，哪里就在评估范围；把卡数据隔离到最小环境，等于把评估范围也缩小。</p>
+    </div>
+
+    <div class="store-wrap">
+      <div class="store-head">
+        <span class="lab-k mono">卡数据能存什么</span>
+        <span class="lab-hint mono">点一项看结论</span>
+      </div>
+      <div class="store-chips" id="storeChips">
+        <button class="store-chip is-on ok" data-k="pan"><span class="chip-t">PAN</span><b>卡号</b><em>可存，必须保护</em></button>
+        <button class="store-chip ok" data-k="name"><span class="chip-t">NAME</span><b>持卡人姓名</b><em>可存，随卡号保护</em></button>
+        <button class="store-chip ok" data-k="exp"><span class="chip-t">EXP</span><b>有效期</b><em>可存，必须保护</em></button>
+        <button class="store-chip ok" data-k="svc"><span class="chip-t">SVC</span><b>服务码</b><em>可存，必须保护</em></button>
+        <button class="store-chip bad" data-k="track"><span class="chip-t">TRACK</span><b>完整磁道</b><em>不可存</em></button>
+        <button class="store-chip bad" data-k="cvv"><span class="chip-t">CVV2</span><b>验证码</b><em>不可存</em></button>
+        <button class="store-chip bad" data-k="pin"><span class="chip-t">PIN</span><b>个人密码 / PIN 块</b><em>不可存</em></button>
+      </div>
+      <p class="store-note" id="storeNote"><b>PAN 可存，但必须加密或掩码</b>；完整磁道、CVV2、PIN/PIN block 在授权完成后不得留存。书里的原则更狠：能不存，就别存。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 05 三百条 ═══════════ -->
+<section id="s05" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 05</span>
+      <h2>300 多条控制项，最后压成 12 项、6 组</h2>
+      <p class="sec-lead">PCI DSS 官方文件 1800 多页，其中 300 多页在讲“用哪张表证明合规”；光读完就要 72 小时。真正可记的是 12 项要求，再往上归成 6 组——这就是安全和审计的翻译层。</p>
+    </div>
+
+    <div class="funnel">
+      <div class="fn"><span class="mono">RAW</span><b>300<small>+</small></b><em>安全控制项</em></div>
+      <div class="fn-arrow mono">压</div>
+      <div class="fn"><span class="mono">RULES</span><b>12</b><em>合规要求</em></div>
+      <div class="fn-arrow mono">归</div>
+      <div class="fn"><span class="mono">GROUPS</span><b>6</b><em>逻辑分组</em></div>
+      <div class="fn-side">
+        <p><b>1800+</b> 页官方文件</p>
+        <p><b>300+</b> 页表单说明</p>
+        <p><b>72</b> 小时纯阅读</p>
+      </div>
+    </div>
+
+    <div class="grp-wrap">
+      <div class="grp-tabs" id="grpTabs">
+        <button class="grp-tab is-on" data-g="1"><b>01</b><span>安全的网络与系统</span><em>2 项</em></button>
+        <button class="grp-tab" data-g="2"><b>02</b><span>保护持卡人数据</span><em>2 项</em></button>
+        <button class="grp-tab" data-g="3"><b>03</b><span>持续漏洞管理</span><em>2 项</em></button>
+        <button class="grp-tab" data-g="4"><b>04</b><span>严格控制访问</span><em>3 项</em></button>
+        <button class="grp-tab" data-g="5"><b>05</b><span>监控与测试</span><em>2 项</em></button>
+        <button class="grp-tab" data-g="6"><b>06</b><span>落地安全策略</span><em>1 项</em></button>
+      </div>
+      <div class="grp-panel">
+        <div class="grp-head">
+          <span class="cab-badge mono" id="grpBadge">GROUP 01 / 6</span>
+          <h3 id="grpTitle">构建和维护安全的网络与系统</h3>
+        </div>
+        <ul class="grp-reqs" id="grpReqs"></ul>
+        <p class="lab-note" id="grpNote">这一组解决“地基”：防火墙规则、默认密码、系统硬化。地基不牢，后面的加密与监控都是补丁。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 06 认证五步 ═══════════ -->
+<section id="s06" class="sec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 06</span>
+      <h2>认证不是一次考试，是一条会过期的流水线</h2>
+      <p class="sec-lead">现场审核由 QSA 做，互联网暴露面的漏洞扫描由 ASV 做。流程看着是五步，实质是“先自证、再他证、最后改到过为止”；报告签发后只保一年。</p>
+    </div>
+
+    <div class="cert-steps" id="certSteps">
+      <button class="cert-step is-on" data-st="1"><b>01</b><span>签合同</span><em>定范围与卡组织</em></button>
+      <button class="cert-step" data-st="2"><b>02</b><span>预审</span><em>先看差距有多大</em></button>
+      <button class="cert-step" data-st="3"><b>03</b><span>准备评估</span><em>组队、备文档</em></button>
+      <button class="cert-step" data-st="4"><b>04</b><span>符合性评估</span><em>逐项审查、整改</em></button>
+      <button class="cert-step" data-st="5"><b>05</b><span>再评估</span><em>确认闭环，出报告</em></button>
+    </div>
+
+    <div class="cert-panel">
+      <div class="cert-side">
+        <span class="mono" id="certNo">STEP 01 / 5</span>
+        <h3 id="certTitle">签订合同</h3>
+        <p id="certWho">支付机构 ↔ QSA（合格安全评估服务商）</p>
+      </div>
+      <div class="cert-main">
+        <div class="cert-box"><span class="mono">做什么</span><p id="certDo">与 QSA 签约，明确双方权利义务；合同里必须写清要认证哪个卡组织：VISA、MasterCard 还是中国银联。</p></div>
+        <div class="cert-box"><span class="mono">产出</span><p id="certOut">评估范围与责任边界。范围写错，后面全白做。</p></div>
+        <div class="cert-box wide"><span class="mono">最容易踩的坑</span><p id="certTrap">合同不写卡组织，等于没定考试科目；范围含糊，QSA 只能按最宽的口径估。</p></div>
+      </div>
+    </div>
+
+    <div class="law">
+      <span class="law-k mono">ONE YEAR</span>
+      <p>合规报告<b>一年内有效</b>。它不是奖杯，是体检报告：系统一变、漏洞一出、流程一松，去年的报告不能替你今年的风险买单。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 07 PII ═══════════ -->
+<section id="s07" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 07</span>
+      <h2>PII：钱丢了能赔，身份丢了没法重置</h2>
+      <p class="sec-lead">PII 是能把一个匿名的人“显性化”的唯一性数据。卡号可以换、密码可以改，但身份证号、指纹、人脸一旦泄露，受害者要用很多年去解释“那不是我”。</p>
+    </div>
+
+    <div class="pii-def">
+      <div class="pii-quote">
+        <span class="mono">GSA 定义</span>
+        <p>单独使用，或与肤色、性别、生日等信息结合后，能<b>唯一识别某个人</b>的数据，就是个人身份识别信息。</p>
+      </div>
+      <div class="pii-items-inline">
+        <span>姓名</span><span>地址</span><span>指纹</span><span>邮箱</span><span>邮编</span><span>电话</span><span>出生日期</span><span>护照号</span><span>驾照号</span><span>人脸</span><span>卡号</span><span>SSN</span>
+      </div>
+    </div>
+
+    <div class="pii-lab">
+      <div class="pii-tabs" id="piiTabs">
+        <button class="is-on" data-p="org">机构要做的 8 件事</button>
+        <button data-p="person">个人要做的 8 件事</button>
+      </div>
+      <ol class="pii-list" id="piiList"></ol>
+      <p class="lab-note" id="piiNote">机构侧的关键词是<b>发现、加密、审批、销毁</b>；个人侧的关键词是<b>少给、碎纸、HTTPS、锁屏</b>。</p>
+    </div>
+
+    <div class="law">
+      <span class="law-k mono">≠</span>
+      <p>PCI 与 PII 是两条线：<b>PCI 管卡数据，PII 管人身安全</b>。通过了 PCI DSS，不等于 PII 管好了；PII 泄露往往也不在卡数据环境里。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 08 日常六件事 ═══════════ -->
+<section id="s08" class="sec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 08</span>
+      <h2>日常六件事：攻击来之前，先看见它</h2>
+      <p class="sec-lead">书里给的六件事没有一件是“买套设备就完事”：监控异常、定期扫描、不存敏感数据、收情报、做培训、备预案。它们的共同点是——都在攻击发生之前或之初起作用。</p>
+    </div>
+
+    <div class="ops-wrap">
+      <div class="ops-cards" id="opsCards">
+        <button class="ops-card is-on" data-k="1"><b>01</b><span>监控异常网络</span><em>先看前兆</em></button>
+        <button class="ops-card" data-k="2"><b>02</b><span>定期扫描系统</span><em>先于外部发现漏洞</em></button>
+        <button class="ops-card" data-k="3"><b>03</b><span>不存储敏感信息</span><em>从根上解决</em></button>
+        <button class="ops-card" data-k="4"><b>04</b><span>安全情报沟通</span><em>瞭望远方</em></button>
+        <button class="ops-card" data-k="5"><b>05</b><span>定期安全培训</span><em>80% 与内部人有关</em></button>
+        <button class="ops-card" data-k="6"><b>06</b><span>做好安全预案</span><em>DDoS 100 Gbit/s</em></button>
+      </div>
+      <div class="ops-panel">
+        <div class="ops-head"><span class="cab-badge mono" id="opsBadge">PRACTICE 01 / 6</span></div>
+        <h3 id="opsTitle">监控异常网络活动</h3>
+        <p id="opsBody">案例：客户都在日本，流量却大量来自美国和俄罗斯，还伴随有针对性的域名扫描——这不是正常业务，是攻击前的踩点。早看见，就能提前封。</p>
+        <p class="lab-note" id="opsNote">前兆通常不是“攻击成功”，而是<b>探测、扫描、异常来源、异常时段</b>。监控要能把“不像平时”的流量挑出来。</p>
+      </div>
+    </div>
+
+    <div class="scan-lab">
+      <div class="scan-head">
+        <span class="lab-k mono">一次漏洞扫描的读数</span>
+        <span class="lab-hint mono">3 / 7 / 13 / 3</span>
+      </div>
+      <div class="scan-nums">
+        <div><b>3</b><span>资产</span></div>
+        <div><b>7</b><span>活跃 IP</span></div>
+        <div><b>13</b><span>开放端口</span></div>
+        <div class="hi"><b>3</b><span>高危漏洞</span></div>
+      </div>
+      <p class="scan-note">三个高危全指向同一类问题：<b>SpringBoot Actuator 暴露</b>。漏洞库里有公开记录和利用链接——这类问题不需要零日，只需要有人忘了关。</p>
+    </div>
+
+    <div class="ddos-lab">
+      <div class="ddos-head">
+        <span class="lab-k mono">DDoS 预案：100 Gbit/s 怎么接住</span>
+        <span class="lab-hint mono">单节点 10 Gbit/s</span>
+      </div>
+      <div class="ddos-ctl">
+        <label for="ddosVol">攻击流量</label>
+        <input id="ddosVol" type="range" min="10" max="200" step="1" value="100">
+        <b><span id="ddosVolV">100</span> <small>Gbit/s</small></b>
+      </div>
+      <div class="ddos-out">
+        <div class="ddos-cell"><span class="mono">需要节点</span><b id="ddosNodes">10</b><em>按 10 Gbit/s/节点</em></div>
+        <div class="ddos-cell"><span class="mono">入口限速</span><b>100</b><em>Gbit/s 封顶</em></div>
+        <div class="ddos-cell"><span class="mono">多余容量</span><b id="ddosSlack">0</b><em>留作抖动缓冲</em></div>
+      </div>
+      <div class="ddos-measures">
+        <span>LB 只开必要端口</span><span>WAF 拦恶意 IP</span><span>Shield 清洗流量</span><span>CDN + 智能 DNS 牵引</span><span>增节点 + 增强网络</span><span>流速管控 100 Gbit/s</span>
+      </div>
+      <p class="ddos-note" id="ddosNote">攻击 100 Gbit/s、单节点 10 Gbit/s：<b>至少 10 个节点</b>才能扛住，且没有冗余；要留抖动缓冲，就得按 12–15 个节点准备。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 09 两个案例 ═══════════ -->
+<section id="s09" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 09</span>
+      <h2>两个案例：不是没有安全工具，是没人看</h2>
+      <p class="sec-lead">Target 与家得宝都死在同一类问题上：POS 被植入恶意软件、异常流量没人发现、管理层把报警当噪音。区别只是数字更大、代价更贵。</p>
+    </div>
+
+    <div class="case-tabs" id="caseTabs">
+      <button class="is-on" data-c="target">2013 · Target</button>
+      <button data-c="homedepot">2014 · 家得宝</button>
+    </div>
+
+    <div class="case-wrap">
+      <div class="case-side">
+        <span class="mono" id="caseBadge">CASE 01</span>
+        <h3 id="caseName">Target：从空调承包商进来的</h3>
+        <p id="caseIntro">攻击者以暖通空调（HVAC）承包商 Fazio 为跳板进入 Target 网络，在门店 POS 上植入 BlackPOS 变种；刷卡时直接读内存里的磁条信息。</p>
+        <div class="case-chain" id="caseChain">
+          <i>HVAC 承包商</i><span>→</span><i>门店网络</i><span>→</span><i>POS 内存</i><span>→</span><i>卡数据外传</i>
+        </div>
+      </div>
+      <div class="case-main">
+        <div class="case-nums" id="caseNums">
+          <div><span>信用卡</span><b>4,000<small>万张</small></b></div>
+          <div><span>个人信息</span><b>7,000<small>万条</small></b></div>
+          <div><span>赔偿</span><b>1,850<small>万美元</small></b></div>
+          <div class="hi"><span>总成本</span><b>2.02<small>亿美元</small></b></div>
+        </div>
+        <p class="case-note" id="caseNote">Target 本可避免：它错误关闭了安全软件的一个重要功能。损失不只是 2.02 亿美元，更是客户信任——九年之后仍是行业警告。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <span class="law-k mono">COMMON</span>
+      <p>家得宝更直接：2007 年买的赛门铁克杀毒软件早已过期，<b>从来不对网络行为做监控</b>，所以看不见 POS 的异常流量；安全团队早报警，管理层置若罔闻。两案共同的缺口不是“没有工具”，是<b>没有看</b>。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 10 收口 ═══════════ -->
+<section id="s10" class="sec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no mono">§ 10</span>
+      <h2>六条铁律：把安全做成日常成本，而不是事故项目</h2>
+      <p class="sec-lead">这一章没有“绝招”，只有顺序：先分级、再减存、再认证、再监控。顺序错了，钱花了，风险还在。</p>
+    </div>
+
+    <div class="six-grid laws">
+      <div class="sg"><b>01</b><h3>先分类，再上锁</h3><p>按泄露后的最坏后果分五级；给 L5 上 L1 的锁是浪费，给 L1 上 L5 的锁是事故。</p></div>
+      <div class="sg"><b>02</b><h3>能不存，就不存</h3><p>卡号第一次支付后可哈希；退款撤销比哈希即可。少一份存储，少一个泄露面。</p></div>
+      <div class="sg"><b>03</b><h3>PCI 与 PII 分开管</h3><p>PCI 管卡数据，PII 管人身安全。过了 PCI DSS，不代表身份证号就安全。</p></div>
+      <div class="sg"><b>04</b><h3>认证会过期</h3><p>报告一年有效；系统、漏洞、流程都在变，去年的合规不能证明今年没风险。</p></div>
+      <div class="sg"><b>05</b><h3>80% 事故有人为因素</h3><p>钓鱼邮件、弱口令、点错链接。培训不是走过场，是降低最常见攻击面的成本最低手段。</p></div>
+      <div class="sg"><b>06</b><h3>先看见，再防守</h3><p>监控、扫描、情报、预案都在攻击前生效；等报警响起才行动，通常已经晚了一步。</p></div>
+    </div>
+
+    <div class="quiz" id="quiz">
+      <div class="q">
+        <span class="q-k mono">Q1</span>
+        <div><p>为什么信息安全要先分级，再配管控？如果全站一把锁会怎样？</p>
+          <details class="ans"><summary>看答案</summary><p>不同数据的泄露后果与保护成本差几个量级。全站一把大锁成本不可承受、体验崩；一把小锁则 L1 数据裸奔。<b>分级是用可控成本把最贵的资产保护到最高标准</b>。</p></details>
+        </div>
+      </div>
+      <div class="q">
+        <span class="q-k mono">Q2</span>
+        <div><p>PCI DSS 报告为什么只保一年？这一年里可能发生什么？</p>
+          <details class="ans"><summary>看答案</summary><p>系统会变更、新漏洞会出现、人员与流程会松动。报告只证明“评估当时”的状态；<b>安全是持续状态，不是一次性证书</b>。</p></details>
+        </div>
+      </div>
+      <div class="q">
+        <span class="q-k mono">Q3</span>
+        <div><p>卡号到底能不能存？如果业务必须存，底线是什么？</p>
+          <details class="ans"><summary>看答案</summary><p>能不存就不存；必须存则 PAN 加密或掩码，并纳入 PCI 范围。完整磁道、CVV2、PIN/PIN block <b>授权后不得留存</b>。</p></details>
+      </div>
+      </div>
+      <div class="q">
+        <span class="q-k mono">Q4</span>
+        <div><p>Target 与家得宝共同的缺口是什么？哪一件“基本动作”本可拦住？</p>
+          <details class="ans"><summary>看答案</summary><p>共同缺口是<b>异常流量监控与基础安全卫生</b>：过期杀毒软件、没人看网络行为、报警被忽略。定期监控 + 及时打补丁，本可以发现 POS 恶意软件的异常外联。</p></details>
+        </div>
+      </div>
+    </div>
+
+    <div class="refs">
+      <span class="mono">参考</span>
+      <p>《一本书读懂支付》第 12 章「支付的信息安全」（陈斌）；PCI SSC 公开标准；GSA 对 PII 的定义；Target 与 Home Depot 公开披露材料。</p>
+      <p class="mono">本站为学习笔记，数字与案例以原书为准；分级映射按书中原则归纳，落地以机构自身分级标准为准。</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p class="mono">BOOK 01 · PAYMENT PRIMER · CH.12</p>
+      <p>把家底放进五层柜 · 数据 / 资金 / 服务 · PCI DSS · PII · 日常六件事</p>
+    </div>
+    <div class="foot-r">
+      <a href="../ch11/">← 第 11 章</a>
+      <a href="../">章节索引</a>
+      <a href="../../">学习笔记</a>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
